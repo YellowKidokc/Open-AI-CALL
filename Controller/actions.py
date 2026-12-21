@@ -22,6 +22,10 @@ def html_page(engine, work):
 
 def css_page(engine, work):
     from Backside.loops.pages import style_loop
+    if engine.state.get('repair_pass'):
+        # A developer edits Markdown, not the stale HTML in the last checkpoint.
+        html_page(engine, work)
+        observer.event(engine.root, engine.state, 'rebuilt_for_css', source=engine.state['document'])
     page = work / read(work / 'current.json')['page']
     try:
         style_loop(page, True, engine.state.get('style', 'original'))

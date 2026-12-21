@@ -12,6 +12,17 @@ def signature(error):
     return re.sub(r'[^\s"\']*?[/\\\\]pass-\d+[/\\\\]work[/\\\\]', '<work>/', error.strip())
 
 
+def compatible(previous, current, step):
+    if previous == current:
+        return True
+    # Operators must explicitly share a repair family and the exact step contract.
+    if not isinstance(previous, dict) or not isinstance(current, dict):
+        return False
+    family = current.get('repair_family')
+    return (isinstance(family, str) and bool(family.strip()) and previous.get('repair_family') == family
+            and previous['steps'].get(step) == current['steps'][step])
+
+
 def candidates(engine, issue):
     state = engine.state
     matches = []
@@ -22,7 +33,8 @@ def candidates(engine, issue):
             continue
         try:
             prior = json.loads((folder / 'state.json').read_text(encoding='utf-8'))
-            if (prior['mode'] != state['mode'] or prior.get('program') != state.get('program')
+            if (prior['mode'] != state['mode'] or not compatible(
+                        prior.get('program'), state.get('program'), issue['step'])
                     or prior.get('document') != state.get('document')):
                 continue
             rows = [json.loads(line) for line in log.read_text(encoding='utf-8').splitlines()]

@@ -4,6 +4,7 @@ import tempfile
 from pathlib import Path
 from urllib.error import HTTPError
 
+from Controller.team import context
 from .api import HERE, PROVIDERS, complete, messages, settings
 from .props import expand, load_props, select
 from .queueing import execute, plan
@@ -160,7 +161,8 @@ def main(provider):
         target = run_dir / f'{job.prop.number:02}' / job.path.relative_to(inbox)
         target = target.with_name(f'{job.number:04}-{target.name}.reply.txt')
         target.parent.mkdir(parents=True, exist_ok=True)
-        reply = complete(config, messages(job, job.prop.instructions(), shared))
+        with context(title=job.path.stem, name=f'{provider} format {job.prop.number:02}', run=run_dir.name):
+            reply = complete(config, messages(job, job.prop.instructions(), shared))
         target.write_text(reply, encoding='utf-8')
 
     def report(job, error):

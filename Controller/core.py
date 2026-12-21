@@ -8,7 +8,7 @@ import sys
 import traceback
 from pathlib import Path
 
-from . import observer, memory
+from . import observer, memory, team
 
 
 def read(path):
@@ -24,7 +24,7 @@ def write(path, value):
 def clone(source, target):
     def ignore(folder, names):
         return [name for name in names if name in {'.git', '.venv', '__pycache__', 'node_modules'}
-                or name.startswith('.env') or name.endswith('.local')
+                or name.startswith('.env') or name.lower().endswith(('.local','.pem','.key')) or name.lower() == 'config.txt'
                 or (Path(folder) / name).is_symlink()
                 or getattr(Path(folder) / name, 'is_junction', lambda: False)()]
     shutil.copytree(source, target, ignore=ignore)
@@ -71,7 +71,9 @@ class Controller:
         if self.state.get('reader'):
             payload = dict(payload, reader_feedback=self.state['reader'])
         try:
-            answer = self.ask(instruction, payload)
+            role = 'Director' if 'allowed' in payload else 'Repair' if 'failure' in payload else 'Analysis'
+            with team.context(name=f"{role} / {self.state['step']} / pass {self.state['attempts']}"):
+                answer = self.ask(instruction, payload)
             observer.event(self.root, self.state, 'model_response', number=self.state['calls'])
             return answer
         except Exception as exc:
@@ -227,6 +229,17 @@ class Controller:
     def route(self, pending):
         s = self.state
         record = pending['record']
+        # Stop before paying for another decision on three identical outcomes.
+        if pending['options'] and not pending.get('stalled'):
+            if not s.get('local') and s['calls'] >= self.call_limit:
+                raise Review('AI call budget reached')
+            recent = [r for r in s['history'] if r['step'] == record['step']
+                      and r['attempt'] > s.get('last_stall', 0)][-3:]
+            if len(recent) == 3 and all(r.get('result') == record['result'] for r in recent):
+                s['last_stall'] = s['attempts']
+                pending['stalled'] = True
+                observer.event(self.root, s, 'stagnation', step_name=record['step'])
+                raise Review('Same step returned the same result three times. Redirect or resume to reconsider.')
         next_step, note = self.decide(record, pending['options'])
         observer.event(self.root, s, 'decision', next=next_step, instruction=note,
                        source='terminal' if not pending['options'] else 'local' if s.get('local') else 'director')

@@ -14,6 +14,7 @@ Usage:
 """
 
 import os
+from Controller import team
 import sys
 import json
 import glob
@@ -69,7 +70,8 @@ def parse_config(path: pathlib.Path) -> dict:
             continue
         if "=" in line:
             key, _, value = line.partition("=")
-            cfg[key.strip()] = value.strip()
+            if key.strip() in ('MODEL', 'MAX_TOKENS', 'TEMPERATURE'):
+                cfg[key.strip()] = value.strip()
     return cfg
 
 
@@ -91,7 +93,9 @@ def gather_input_files(input_dir: pathlib.Path):
     if not input_dir.exists():
         return files
     for p in sorted(input_dir.rglob("*")):
-        if p.is_file() and p.name != ".gitkeep":
+        if (p.is_file() and not p.is_symlink() and p.name.lower() != 'config.txt'
+                and not any(x.startswith('.') for x in p.relative_to(input_dir).parts)
+                and p.suffix.lower() not in ('.pem', '.key', '.local')):
             ext = p.suffix.lower()
             if ext in IMAGE_EXTENSIONS:
                 kind = "image"
@@ -192,7 +196,7 @@ def main():
 
     # --- Config ---
     cfg = parse_config(CONFIG_PATH)
-    api_key = cfg.get("OPENAI_API_KEY", "")
+    api_key = os.getenv("OPENAI_API_KEY", "")
     model = cfg.get("MODEL", "gpt-4o")
     max_tokens = int(cfg.get("MAX_TOKENS", "4096") or "0")
     temperature = float(cfg.get("TEMPERATURE", "0.7"))
@@ -201,7 +205,7 @@ def main():
         if not args.dry_run:
             sys.exit(
                 "ERROR: No valid API key found.\n"
-                "Open config.txt and paste your OpenAI key on the OPENAI_API_KEY= line."
+                "Set OPENAI_API_KEY in the environment."
             )
 
     # --- Prompt ---
@@ -227,7 +231,10 @@ def main():
     messages = build_messages(prompt_text, files)
 
     # Estimate input tokens from the serialized payload
-    payload_text = json.dumps(messages)
+    title = files[0][1].stem if len(files) == 1 else prompt_text.splitlines()[0] if prompt_text else 'Direct call'
+    with team.context(title=title, name='OpenAI direct'):
+        preview = team.preamble('preview', 'Preview only')
+    payload_text = json.dumps([{'role':'system','content':preview}, *messages])
     est_input_tokens = estimate_tokens(payload_text)
 
     # --- Dry run ---
@@ -240,44 +247,16 @@ def main():
         print(format_cost(model, est_input_tokens, est_output))
         print("\nPrompt preview (first 500 chars):")
         print("-" * 40)
-        print(prompt_text[:500])
+        print(preview, prompt_text[:500], sep="\n\n")
         print("-" * 40)
         return
 
-    # --- Real call ---
-    try:
-        import openai
-    except ImportError:
-        sys.exit(
-            "ERROR: The 'openai' package is not installed.\n"
-            "Run:  pip install openai"
-        )
-
-    client = openai.OpenAI(api_key=api_key)
-
-    print("\nSending request to OpenAI ...")
+    usage = {}
     t0 = time.time()
-
-    kwargs = {
-        "model": model,
-        "messages": messages,
-        "temperature": temperature,
-    }
-    if max_tokens:
-        kwargs["max_tokens"] = max_tokens
-
-    try:
-        response = client.chat.completions.create(**kwargs)
-    except openai.AuthenticationError:
-        sys.exit("ERROR: Invalid API key. Check config.txt.")
-    except openai.RateLimitError:
-        sys.exit("ERROR: Rate limited. Wait a moment and try again.")
-    except openai.APIError as e:
-        sys.exit(f"ERROR: OpenAI API error: {e}")
-
+    with team.context(title=title, name='OpenAI direct'):
+        reply = team.complete((api_key, 'https://api.openai.com/v1', model), messages,
+                              max_tokens=max_tokens, temperature=temperature, usage_out=usage)
     elapsed = time.time() - t0
-    reply = response.choices[0].message.content
-    usage = response.usage
 
     # --- Output ---
     print(f"\nResponse received in {elapsed:.1f}s\n")
@@ -290,8 +269,8 @@ def main():
     print(f"\nSaved to: {out_path}")
 
     # Cost breakdown
-    in_tok = usage.prompt_tokens if usage else est_input_tokens
-    out_tok = usage.completion_tokens if usage else 0
+    in_tok = usage.get('prompt_tokens', est_input_tokens)
+    out_tok = usage.get('completion_tokens', 0)
     print("\n--- Cost Estimate ---")
     print(format_cost(model, in_tok, out_tok))
     print()

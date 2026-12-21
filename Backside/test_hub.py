@@ -86,7 +86,8 @@ class HubTests(unittest.TestCase):
         for provider, (name, url, model) in api.PROVIDERS.items():
             with patch.dict('os.environ', {name: 'offline'}), patch.object(api, 'parse_config', return_value={}):
                 config = api.settings(provider)
-            with patch.object(api.request, 'build_opener') as opener:
+            with patch('Controller.team.request.build_opener') as opener, \
+                    patch('Controller.team.PRIVATE', self.outbox):
                 response = opener.return_value.open.return_value
                 response.__enter__.return_value = io.BytesIO(b'{"choices":[{"message":{"content":"reply"}}]}')
                 self.assertEqual(api.complete(config, []), 'reply')

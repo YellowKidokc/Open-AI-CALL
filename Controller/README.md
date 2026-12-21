@@ -6,7 +6,7 @@ Open **CONTROLLER.bat** from the folder above this one. Python 3.11 or newer is 
 
 1. Drop one question per UTF-8 text or Markdown file in **Prompts**. Number them 01 through 12 for predictable order. Each is a separate job. To run a single question, type it at the research prompt.
 2. Drop sources into **Sources** or enter a file or folder when prompted. The same source collection serves all questions. The controller searches subfolders. Use a dedicated collection without credentials, customer data or other material you cannot share.
-3. Choose **research**. Local-only mode builds the index and link list. For analysis, choose **no** at the local-only question. Set DEEPSEEK_API_KEY in your environment first. In the full hub, Backside/DP.local is also supported.
+3. Choose **research**. Local-only mode builds the index and link list. For analysis, choose **no** at the local-only question. Set DEEPSEEK_API_KEY in your environment first.
 4. Leave the question blank to run the queue. Leave the folder blank for Sources. Online discovery is optional. Crossref receives search terms derived from the question and follow-up guidance when enabled. Leave that off for private questions.
 5. Check the call ceiling before confirming. The default is at most 10 passes and 24 model requests per question per invocation. The normal intake, screen, draft and challenge sequence takes seven requests with decisions. A 12-question queue runs sequentially. Starting a fresh queue runs every prompt again.
 6. Open **Runs/queue-….html** for a batch, or the run's **Review.html**. Check both papers, exact quotations, objections and limitations. Keep this folder private. The reports and logs can contain source text.

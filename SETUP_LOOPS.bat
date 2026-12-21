@@ -11,7 +11,7 @@ if errorlevel 1 (
 if errorlevel 1 goto failed
 Backside\.loops-env\Scripts\python.exe -m pip install -r Backside\loops\requirements.txt || goto failed
 Backside\.loops-env\Scripts\python.exe -m playwright install chromium || goto failed
-echo Ready. Open LOOPS.bat
+echo Ready. Open AI_LOOP.bat for the desktop or LOOPS.bat for the console.
 pause
 exit /b 0
 :failed

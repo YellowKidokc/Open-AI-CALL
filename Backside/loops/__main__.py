@@ -6,6 +6,8 @@ import re
 import tempfile
 from pathlib import Path
 
+from Controller.team import context
+from Controller.desk import discover_programs
 from ..api import HERE, complete, settings
 from ..hub import yes, main as batch_hub
 from .binary import binary
@@ -20,9 +22,11 @@ ROUTER = Path(__file__).with_name('director.md').read_text(encoding='utf-8')
 
 def choose(ask, task, files):
     resources = catalog()
+    resources.update({key:'Registered local program. Requires one working folder and operator approval.'
+                      for key in discover_programs()})
     available = [*ROUTES, *resources]
     if 'mastra' in available:
-        if not os.getenv('EXA_API_KEY') and not (location('mastra') / '.env').exists():
+        if not os.getenv('EXA_API_KEY'):
             resources['mastra'] = 'Unavailable until EXA_API_KEY is set'
             available.remove('mastra')
     if not settings('OR')[0]:
@@ -132,7 +136,9 @@ def main():
     def ask(system, data):
         if not config[0]:
             raise ValueError('Set DEEPSEEK_API_KEY or use a manual local loop.')
-        reply = complete(config, [{'role': 'system', 'content': system},
+        title = files[0].stem if len(files)==1 else task
+        with context(title=title, name=route + ' / ' + system.splitlines()[0][:60]):
+            reply = complete(config, [{'role': 'system', 'content': system},
                                   {'role': 'user', 'content': json.dumps(data, ensure_ascii=False)}])
         return json.loads(reply.strip().removeprefix('```json').removesuffix('```').strip())
 
@@ -146,12 +152,18 @@ def main():
         route, preset = choose(ask, task, files)
         style = args.style or preset
     print('Selected loop:', route)
+    if route.startswith('program/'):
+        from Controller.__main__ import main as controller
+        if len(locations) != 1 or not Path(locations[0]).is_dir():
+            raise ValueError('Select one working folder for a registered program.')
+        return controller(['program','--program',str(discover_programs()[route]),
+                           '--source',locations[0],'--prompt='+task])
     if route in ('deep-research', 'develop-page'):
         from Controller.__main__ import main as controller
         mode = 'page' if route == 'develop-page' else 'research'
         if mode == 'page' and len(locations) != 1:
             raise ValueError('Select one Markdown file.')
-        options = [mode, '--prompt=' + task]
+        options = [mode, '--prompt=' + task, '--style', style]
         options.extend('--source=' + location for location in locations)
         if mode == 'research' and yes('Include Crossref searches?'):
             options.append('--online')

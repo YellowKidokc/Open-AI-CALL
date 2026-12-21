@@ -54,7 +54,7 @@ def launch(name, task, confirm):
     root = location(name)
     program = PROJECTS[name][2]
     if name == 'mastra':
-        if not os.getenv('EXA_API_KEY') and not (root / '.env').exists():
+        if not os.getenv('EXA_API_KEY'):
             raise ValueError('Set EXA_API_KEY for Mastra Studio and OPENAI_API_KEY for its default agents.')
         print('Open researchWorkflow in Studio, start it and enter your question:', task)
         command = [shutil.which('npm') or 'npm', 'run', 'dev']

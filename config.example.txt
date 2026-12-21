@@ -1,11 +1,10 @@
 # ============================================================
 #  OpenAI API Configuration
 # ============================================================
-#  COPY this file to  config.txt  and paste your real key below.
+#  COPY this file to  config.txt  for model settings. Set OPENAI_API_KEY in your environment.
 #  Get one at: https://platform.openai.com/api-keys
 # ============================================================
 
-OPENAI_API_KEY=sk-PASTE-YOUR-KEY-HERE
 
 # ============================================================
 #  Model Selection

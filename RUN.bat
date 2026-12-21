@@ -10,7 +10,7 @@ echo ============================================================
 echo   OpenAI Direct-Call
 echo ============================================================
 echo.
-echo   1.  Edit config.txt   — paste your API key
+echo   1.  Set OPENAI_API_KEY in your environment
 echo   2.  Edit prompt.txt   — write what you want
 echo   3.  Drop files into   input\   (optional)
 echo   4.  Run this script!
@@ -26,14 +26,6 @@ if %errorlevel% neq 0 (
     echo Make sure to check "Add Python to PATH" during install.
     pause
     exit /b 1
-)
-
-:: Install openai package if missing
-python -c "import openai" >nul 2>&1
-if %errorlevel% neq 0 (
-    echo Installing OpenAI Python package ...
-    pip install openai
-    echo.
 )
 
 :: Run the script

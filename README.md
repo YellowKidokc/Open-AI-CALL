@@ -1,5 +1,7 @@
 # AI Loop
 
+**Desktop app** — Launch AI_LOOP.bat or run `python -m Controller.gui`. See the [desktop guide](DESKTOP.md) for the offline demo, paper reviews and spending controls.
+
 Run research, turn Markdown into HTML, and connect command-line programs to a controller that checks each step. When a step fails, the controller looks for a verified local repair before requesting a new AI patch.
 
 **Try the repair demo without an API key.** Open `CONTROLLER.bat`, choose `demo`, then repeat the demo to see the controller reuse its first repair. Open the generated `Review.html` for the evidence.
@@ -53,8 +55,8 @@ Use a dedicated input folder. Supported files include UTF-8 text, Markdown, CSV,
 
 ## Live calls
 
-Set the corresponding environment variable or create a private `Backside/OAI.local` or `Backside/DP.local` file. Use one key=value pair per line with the key variable from the table. Optionally add `MODEL=your-model-name`. Environment keys take precedence. OAI also accepts the original config.txt key and model. Defaults are gpt-4o and deepseek-v4-flash. Use a model available to your account.
+Set the corresponding environment variable. Only model settings are read from config.txt or Backside/PROVIDER.local. Defaults are gpt-4o and deepseek-v4-flash. Use a model available to your account.
 
-Keep local key files private and outside input folders. Only y or yes at the final confirmation sends requests. HTTP 401 usually means a key problem. For 429, check quota and lower parallelism. Failed calls are reported individually and are never retried automatically. To retry selected files, use a separate input folder or skip completed calls.
+Remove any keys left in earlier configuration files. Only y or yes at the final confirmation sends requests. HTTP 401 usually means a key problem. For 429, check quota and lower parallelism. Failed calls are reported individually and are never retried automatically. To retry selected files, use a separate input folder or skip completed calls.
 
 Run the offline tests with `python3 -m unittest discover -v`.

@@ -48,7 +48,7 @@ Binary makes two independent requests with fresh random labels and opposite pres
 
 ### Keys and companion projects
 
-Use environment variables. An alternative for the hub is a private ignored Backside/DP.local or Backside/OR.local file with one KEY=value per line. Set MODEL there to change a provider default. Never paste secrets into a prompt.
+Set provider keys in the environment only. Never paste secrets into a prompt.
 
 | Feature | Configuration |
 |---|---|

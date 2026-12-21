@@ -24,6 +24,8 @@ Research choices:
   user approval and report generation. This needs its own provider credentials.
 
 Experiments and tools:
+- program/ entries are trusted local workflows. Choose only if specifically requested by name.
+  Never choose an example program for a real task.
 - prediction opens Prediction_GUI. Its engines make shadow predictions.
   Its independent ledger resolves actual outcomes. Do not fabricate results.
 - binary compares exactly two answers or predictions using OpenRouter.

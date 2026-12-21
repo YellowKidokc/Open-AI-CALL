@@ -5,7 +5,7 @@ import os
 import re
 import shutil
 from pathlib import Path
-from urllib.request import Request, build_opener, HTTPRedirectHandler
+from .team import complete, context
 
 from . import report, observer
 from .actions import bindings, developer, offline
@@ -26,25 +26,12 @@ def path(value):
 
 
 def provider():
-    # Reuse the hub settings when available. The standalone package needs only stdlib.
     try:
-        from Backside.api import settings, complete
+        from Backside.api import settings
     except ModuleNotFoundError:
-        class NoRedirect(HTTPRedirectHandler):
-            def redirect_request(self, *args):
-                return None
-
-        def settings(_):
-            return os.getenv('DEEPSEEK_API_KEY'), 'https://api.deepseek.com', os.getenv('DEEPSEEK_MODEL', 'deepseek-v4-flash')
-
-        def complete(config, messages):
-            key, url, model = config
-            req = Request(url + '/chat/completions', json.dumps(dict(model=model, messages=messages)).encode(),
-                          {'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'})
-            with build_opener(NoRedirect).open(req, timeout=180) as response:
-                return json.load(response)['choices'][0]['message']['content']
-
-    config = settings('DP')
+        config = os.getenv('DEEPSEEK_API_KEY'), 'https://api.deepseek.com', os.getenv('DEEPSEEK_MODEL', 'deepseek-v4-flash')
+    else:
+        config = settings('DP')
     if not config[0]:
         raise Review('Set DEEPSEEK_API_KEY or choose local mode.')
 
@@ -71,7 +58,9 @@ def run_job(root, ask, args):
     state = read(root / 'state.json')
     steps, choices = bindings(state)
     engine = Controller(root, ask, steps, choices, developer)
-    engine.run(limit=args.steps, calls=args.calls)
+    title = state.get('paper_title') or (Path(state['document']).stem if state.get('document') else state['task'])
+    with context(run=root.name, title=title, paper=state.get('paper_id')):
+        engine.run(limit=args.steps, calls=args.calls)
     s = engine.state
     report.render(root)
     print('Open:', root / 'Review.html')
@@ -119,6 +108,9 @@ def review(args):
         return 0
     if action not in ('resume', 'more'):
         return 0
+    if action == 'resume' and args.prompt:
+        state['reader'] = args.prompt
+        state['feedback'] = args.prompt
     if action == 'more':
         if state['mode'] != 'research':
             raise Review('More evidence is for research jobs. Use resume for another program pass.')
@@ -144,10 +136,12 @@ def review(args):
     if state['mode'] == 'research' and not state['roots']:
         raise Review('Supply a source folder.')
     state['local'] = args.local
+    if os.getenv('LOOP_OFFLINE') == '1':
+        state['online'] = False
     if args.local and state['mode'] == 'research' and (state['step'] != 'intake' or state.get('pending')):
         raise Review('Local research mode only indexes sources. Use more to reindex.')
     ask = contact(args.local, state.get('online', False), 1, args.calls)
-    observer.human(root, state, action, state.get('reader', '') if action == 'more' else '')
+    observer.human(root, state, action, state.get('reader', ''))
     state.update(status='ready', failures=0)
     write(root / 'state.json', state)
     return int(run_job(root, ask, args) in ('paused', 'incomplete'))
@@ -161,8 +155,9 @@ def main(argv=None):
     parser.add_argument('--queue', type=Path)
     parser.add_argument('--program', type=Path)
     parser.add_argument('--out', type=Path, default=RUNS)
-    parser.add_argument('--steps', type=int, default=10)
-    parser.add_argument('--calls', type=int, default=24)
+    parser.add_argument('--steps', type=int, default=int(os.getenv('LOOP_STEPS', '10')))
+    parser.add_argument('--calls', type=int, default=int(os.getenv('LOOP_CALLS', '24')))
+    parser.add_argument('--style', choices=['original','compact','reading'], default='original')
     parser.add_argument('--online', action='store_true')
     parser.add_argument('--local', action='store_true')
     parser.add_argument('--resume')
@@ -251,7 +246,7 @@ def main(argv=None):
         if md.suffix.lower() not in ('.md', '.markdown'):
             raise Review('Choose a Markdown file')
         jobs.append(('page', dict(task=args.prompt or 'Build HTML, then verify CSS and layout.',
-                                  start='html', document=md.name, original=str(md))))
+                                  start='html', style=args.style, document=md.name, original=str(md))))
     else:
         raise Review('Unknown mode')
     ask = contact(args.local, args.online, len(jobs), args.calls)
@@ -260,7 +255,8 @@ def main(argv=None):
     for label, options in jobs:
         root = new_run(parent, label)
         try:
-            Controller.create(root, mode=args.mode, local=args.local, **options)
+            Controller.create(root, mode=args.mode, local=args.local,
+                              paper_id=os.getenv('PAPER_ID'), paper_title=os.getenv('PAPER_TITLE'), **options)
             if args.mode == 'page':
                 shutil.copyfile(md, root / 'start' / md.name)
             status = run_job(root, ask, args)
