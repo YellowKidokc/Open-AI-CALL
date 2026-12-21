@@ -1,0 +1,1900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     FAITH THRU PHYSICS — CANONICAL PAGE SHELL v3.0.0
+     ═══════════════════════════════════════════════════════════════════════════
+     Contract : TEMPLATE_INTEGRATION_CONTRACT.md (2026-07-30)
+                HEADER_WITH_PILLS_CONTRACT.md (2026-07-30)
+     Purpose  : THE master template. Every page on faiththruphysics.com is this
+                shell + a <script id="shell-data"> payload + article body HTML
+                dropped into FTP_CONTENT_SLOT. Nothing else should need editing.
+
+     THREE LAYERS (draw a line between them):
+       TOP    — fixed topbar + panel toggle + verification panel + mind map +
+                rigor grade + search overlay. NO article content.
+       MIDDLE — isolated page header (breadcrumbs, domain row, title, subtitle,
+                byline, pills, audio dock, video slot, divider) + article body
+                with reader layers, claim anchors, glyph + MTL objects.
+       BOTTOM — mini player, prev/home/next nav, final audit, compact reference
+                blocks, bottom equation, 15 + 15 = 100 closing mark, settings.
+
+     BUILD A NEW PAGE:
+       1. Copy this file.
+       2. Replace the <script id="shell-data"> JSON (all 24 canonical keys).
+       3. Drop the article HTML between FTP_CONTENT_SLOT:START / :END
+          (wrap claim sentences in .ftp-claim-sentence[data-claim]).
+       4. Update the static SEO block in <head> from the seo{} payload
+          (markers: FTP_SEO:START / FTP_SEO:END).
+     Everything else renders from labels and IDs already built in.
+
+     DATA DISCIPLINE:
+       The shell reads ONLY #shell-data. Missing/empty/missing-status data
+       HIDES the matching control — never show a dead pill, an empty video
+       box, or a missing-audio button.
+     ═══════════════════════════════════════════════════════════════════════════ -->
+
+<!-- FTP_SEO:START builder: fill from payload seo{} + breadcrumbs[] per page -->
+%%FTP_SEO%%
+<!-- FTP_SEO:END -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600;700&family=Oswald:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+
+<style>
+/* ═══════════════════════════════════════════════════════════════════════════
+   THEME TOKENS — THE ONLY PLACE COLORS LIVE (contract: Theme / Color Rule)
+   Re-theme the entire site by editing this one block. Do not scatter
+   one-off colors elsewhere without a clear reason.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root {
+  --ftp-bg: #050505;
+  --ftp-surface: #0a0a0a;
+  --ftp-surface2: #111111;
+  --ftp-surface3: #1a1a1a;
+  --ftp-surface4: #1e1e1e;
+
+  --ftp-border: #222222;
+  --ftp-border2: #2a2a2a;
+  --ftp-border-hi: #3a3a3a;
+
+  --ftp-text: #e5e3df;
+  --ftp-text-dim: #9a9a9a;
+  --ftp-text-muted: #5a5a5a;
+  --ftp-text-dark: #3a3a3a;
+
+  --ftp-gold: #d4af37;
+  --ftp-gold-dim: rgba(212,175,55,.08);
+  --ftp-gold-med: rgba(212,175,55,.15);
+  --ftp-gold-glow: rgba(212,175,55,.3);
+  --ftp-border-gold: rgba(212,175,55,.25);
+  --ftp-border-gold-hi: rgba(212,175,55,.4);
+
+  --ftp-green: #7fc77f;
+  --ftp-green-dim: rgba(127,199,127,.1);
+  --ftp-yellow: #d4af37;
+  --ftp-red: #c94040;
+  --ftp-red-dim: rgba(201,64,64,.1);
+  --ftp-blue: #5b9bd5;
+  --ftp-blue-dim: rgba(91,155,213,.1);
+  --ftp-purple: #a78bfa;
+  --ftp-purple-dim: rgba(167,139,250,.1);
+  --ftp-teal: #3bb39a;
+  --ftp-teal-dim: rgba(59,179,154,.1);
+
+  --ftp-serif: 'Crimson Text', Georgia, serif;
+  --ftp-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --ftp-display: 'Oswald', 'Inter', sans-serif;
+  --ftp-sans: 'Inter', system-ui, sans-serif;
+
+  --ftp-max: 1400px;          /* shell-wide max */
+  --ftp-article-max: 900px;   /* reading column */
+  --ftp-header-h: 46px;       /* fixed topbar height */
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; background: var(--ftp-bg); }
+body {
+  font-family: var(--ftp-sans);
+  background: var(--ftp-bg);
+  color: var(--ftp-text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  font-size: 15px;
+}
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--ftp-bg); }
+::-webkit-scrollbar-thumb { background: var(--ftp-border2); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--ftp-border-hi); }
+::selection { background: rgba(212,175,55,.2); color: var(--ftp-text); }
+
+/* Presentation-state modifiers (settings panel) */
+body.ftp-compact { font-size: 14px; }
+body.ftp-compact .ftp-article p { margin-bottom: .9rem; }
+body.ftp-reduce-motion * { transition: none !important; animation: none !important; }
+
+/* Shell boundary rails — visible to operators, quiet to readers. */
+.ftp-shell-boundary {
+  width: min(100%, var(--ftp-article-max));
+  margin: .9rem auto;
+  display: flex; align-items: center; gap: .6rem;
+  min-height: 20px;
+  color: var(--ftp-text-dark);
+  font-family: var(--ftp-mono); font-size: .52rem;
+  letter-spacing: .12em; text-transform: uppercase;
+  user-select: none;
+}
+.ftp-shell-boundary::before, .ftp-shell-boundary::after {
+  content: ""; height: 1px; flex: 1;
+  background: linear-gradient(90deg, transparent, var(--ftp-border-gold), transparent);
+}
+.ftp-shell-boundary strong { font-weight: 500; color: rgba(212,175,55,.55); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TOP LAYER — FIXED TOPBAR
+   Brand/chi hard left. Search hard right. Center reserved for reading
+   levels + tool controls. Never center the whole cluster.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.ftp-top {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  background: rgba(5,5,5,.93);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--ftp-border);
+}
+.ftp-top-inner {
+  max-width: var(--ftp-max); margin: 0 auto;
+  display: flex; align-items: center; height: var(--ftp-header-h);
+  padding: 0 1.25rem; gap: .5rem;
+}
+
+.ftp-brand { display: flex; align-items: center; gap: .35rem; flex-shrink: 0; padding: .2rem .4rem .2rem 0; border-radius: 4px; }
+.ftp-brand-chi { font-family: var(--ftp-serif); font-size: 1.35rem; color: var(--ftp-gold); line-height: 1; transition: all .3s; }
+.ftp-brand-name { font-family: var(--ftp-display); font-size: .58rem; letter-spacing: .2em; color: var(--ftp-text-dim); text-transform: uppercase; transition: color .3s; }
+.ftp-brand:hover .ftp-brand-chi { text-shadow: 0 0 14px var(--ftp-gold-glow); }
+.ftp-brand:hover .ftp-brand-name { color: var(--ftp-gold); }
+
+.ftp-vdiv { width: 1px; height: 20px; background: var(--ftp-border2); flex-shrink: 0; margin: 0 .25rem; }
+.ftp-spacer { flex: 1; min-width: .5rem; }
+
+.ftp-domains { display: flex; gap: 3px; align-items: center; flex-shrink: 0; }
+.ftp-domain-pill {
+  font-family: var(--ftp-mono); font-size: .55rem; letter-spacing: .04em;
+  padding: .25rem .5rem; border-radius: 10px;
+  border: 1px solid var(--ftp-border); background: var(--ftp-surface2);
+  color: var(--ftp-text-muted); cursor: pointer; transition: all .2s; white-space: nowrap;
+}
+.ftp-domain-pill:hover { border-color: var(--ftp-border-hi); color: var(--ftp-text-dim); background: var(--ftp-surface3); }
+.ftp-domain-pill .ddot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; margin-right: .3rem; background: var(--ftp-text-muted); }
+.ftp-domain-pill[data-domain="theology"] .ddot { background: var(--ftp-gold); }
+.ftp-domain-pill[data-domain="physics"] .ddot { background: var(--ftp-blue); }
+.ftp-domain-pill[data-domain="mathematics"] .ddot { background: var(--ftp-red); }
+.ftp-domain-pill[data-domain="information"] .ddot { background: var(--ftp-teal); }
+.ftp-domain-pill[data-domain="consciousness"] .ddot { background: var(--ftp-purple); }
+.ftp-domain-pill[data-domain="evidence"] .ddot { background: var(--ftp-green); }
+
+.ftp-chi-badge {
+  display: flex; align-items: center; gap: .3rem;
+  font-family: var(--ftp-mono); font-size: .6rem; color: var(--ftp-gold);
+  padding: .25rem .5rem; border: 1px solid var(--ftp-border-gold);
+  border-radius: 10px; background: var(--ftp-gold-dim);
+  cursor: pointer; transition: all .2s; flex-shrink: 0;
+}
+.ftp-chi-badge:hover { background: var(--ftp-gold-med); }
+
+.ftp-levels { display: flex; gap: 2px; background: var(--ftp-surface2); padding: 2px; border-radius: 6px; border: 1px solid var(--ftp-border); flex-shrink: 0; }
+.ftp-level {
+  font-family: var(--ftp-display); font-size: .55rem; letter-spacing: .12em; text-transform: uppercase;
+  padding: .35rem .65rem; border-radius: 4px; border: 0;
+  background: transparent; color: var(--ftp-text-muted); transition: all .2s; white-space: nowrap;
+}
+.ftp-level:hover { color: var(--ftp-text); }
+.ftp-level.active { background: var(--ftp-surface3); color: var(--ftp-gold); box-shadow: 0 0 8px rgba(212,175,55,.15); border: 1px solid var(--ftp-border-gold); }
+.ftp-level[data-shell-status="pending"] { opacity: .45; }
+
+.ftp-right-cluster { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+.ftp-tool-btn, .ftp-tool-link {
+  font-family: var(--ftp-mono); font-size: .6rem; color: var(--ftp-text-muted);
+  padding: .3rem .5rem; border-radius: 4px; transition: all .2s; white-space: nowrap;
+  border: 1px solid transparent; background: transparent;
+  display: inline-flex; align-items: center; gap: .3rem;
+}
+.ftp-tool-btn:hover, .ftp-tool-link:hover { color: var(--ftp-gold); background: var(--ftp-gold-dim); border-color: var(--ftp-border-gold); }
+.ftp-tool-btn i, .ftp-tool-link i { font-size: .5rem; }
+
+.ftp-search-btn {
+  display: flex; align-items: center; gap: .35rem;
+  padding: .3rem .5rem; background: transparent;
+  border: 1px solid var(--ftp-border2); border-radius: 4px;
+  color: var(--ftp-text-muted); font-size: .65rem; transition: all .2s; flex-shrink: 0;
+}
+.ftp-search-btn:hover { border-color: var(--ftp-gold); color: var(--ftp-gold); }
+.ftp-search-btn kbd { font-family: var(--ftp-mono); font-size: .52rem; background: var(--ftp-surface2); border: 1px solid var(--ftp-border); padding: 0 .3rem; border-radius: 2px; }
+
+/* Panel toggle strip — the "Verification" handle under the topbar */
+.ftp-panel-toggle {
+  position: fixed; top: var(--ftp-header-h); left: 0; right: 0; z-index: 999;
+  max-width: var(--ftp-max); margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .35rem 1.25rem;
+  background: rgba(8,8,8,.94); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--ftp-border);
+  font-family: var(--ftp-mono); font-size: .62rem; color: var(--ftp-text-dim);
+  cursor: pointer; transition: color .2s; letter-spacing: .06em;
+}
+.ftp-panel-toggle:hover { color: var(--ftp-gold); }
+.ftp-panel-toggle .p-badge { padding: .1rem .45rem; border-radius: 8px; font-size: .52rem; border: 1px solid var(--ftp-border2); color: var(--ftp-text-muted); }
+.ftp-panel-toggle .p-badge.ok { border-color: var(--ftp-teal); color: var(--ftp-teal); background: var(--ftp-teal-dim); }
+.ftp-panel-toggle .p-badge.warn { border-color: var(--ftp-gold); color: var(--ftp-gold); background: var(--ftp-gold-dim); }
+.ftp-panel-toggle .fa-chevron-down { transition: transform .3s; font-size: .55rem; }
+.ftp-panel-toggle.open .fa-chevron-down { transform: rotate(180deg); }
+
+/* Expandable verification panel */
+.ftp-panel {
+  position: fixed; top: calc(var(--ftp-header-h) + 29px); left: 0; right: 0; z-index: 998;
+  background: rgba(8,8,8,.97); backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--ftp-border2);
+  max-height: 0; overflow: hidden; transition: max-height .4s ease;
+}
+.ftp-panel.open { max-height: 70vh; overflow-y: auto; }
+.ftp-panel-inner { max-width: var(--ftp-max); margin: 0 auto; padding: 1rem 1.25rem 1.5rem; }
+
+.ftp-panel-tabs { display: flex; gap: 2px; margin-bottom: 1rem; flex-wrap: wrap; }
+.ftp-panel-tab {
+  font-family: var(--ftp-display); font-size: .58rem; letter-spacing: .12em; text-transform: uppercase;
+  padding: .45rem .9rem; border-radius: 4px 4px 0 0;
+  border: 1px solid var(--ftp-border); border-bottom: 0;
+  background: transparent; color: var(--ftp-text-muted); transition: all .2s;
+}
+.ftp-panel-tab:hover { color: var(--ftp-text-dim); background: var(--ftp-surface2); }
+.ftp-panel-tab.active { color: var(--ftp-gold); background: var(--ftp-surface2); border-color: var(--ftp-border-gold); }
+.ftp-panel-tab[data-shell-status="missing"] { display: none; }
+
+.ftp-panel-section { display: none; }
+.ftp-panel-section.active { display: block; }
+
+.ftp-vgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .7rem; }
+.ftp-vcard { background: var(--ftp-surface2); border: 1px solid var(--ftp-border); border-radius: 6px; padding: .9rem 1rem; }
+.ftp-vcard-title { font-family: var(--ftp-mono); font-size: .58rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ftp-gold); margin-bottom: .6rem; }
+.ftp-vcard-title i { margin-right: .35rem; }
+.ftp-vrow { display: flex; justify-content: space-between; padding: .22rem 0; border-bottom: 1px solid rgba(255,255,255,.03); font-size: .74rem; }
+.ftp-vrow:last-child { border-bottom: 0; }
+.ftp-vrow-label { color: var(--ftp-text-muted); }
+.ftp-vrow-value { color: var(--ftp-text); font-family: var(--ftp-mono); font-size: .7rem; }
+
+/* Claims tab */
+.ftp-claims-list { display: flex; flex-direction: column; gap: .35rem; }
+.ftp-claim-row {
+  display: flex; align-items: baseline; gap: .6rem;
+  padding: .5rem .7rem; background: var(--ftp-surface2);
+  border: 1px solid var(--ftp-border); border-radius: 5px;
+  font-size: .78rem; cursor: pointer; transition: all .2s;
+}
+.ftp-claim-row:hover { border-color: var(--ftp-border-gold); background: var(--ftp-surface3); }
+.ftp-claim-row .c-id { font-family: var(--ftp-mono); font-size: .55rem; color: var(--ftp-text-muted); flex-shrink: 0; }
+.ftp-claim-row .c-text { color: var(--ftp-text-dim); flex: 1; font-family: var(--ftp-serif); font-size: .92rem; }
+.ftp-claim-row .c-status { font-family: var(--ftp-mono); font-size: .5rem; letter-spacing: .08em; padding: .12rem .4rem; border-radius: 8px; flex-shrink: 0; text-transform: uppercase; }
+.c-status.draft, .c-status.open { color: var(--ftp-gold); border: 1px solid var(--ftp-border-gold); background: var(--ftp-gold-dim); }
+.c-status.lean, .c-status.verified { color: var(--ftp-teal); border: 1px solid rgba(59,179,154,.3); background: var(--ftp-teal-dim); }
+.c-status.mapped { color: var(--ftp-blue); border: 1px solid rgba(91,155,213,.3); background: var(--ftp-blue-dim); }
+.c-status.unanchored { color: var(--ftp-text-muted); border: 1px solid var(--ftp-border2); background: transparent; }
+
+/* Proofs tab */
+.ftp-proof-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: .7rem; }
+.ftp-proof-card { background: var(--ftp-surface2); border: 1px solid var(--ftp-border); border-radius: 6px; padding: .9rem 1rem; }
+.ftp-proof-card h4 { font-family: var(--ftp-serif); font-size: .95rem; color: var(--ftp-text); margin-bottom: .4rem; font-weight: 600; }
+.ftp-proof-card .p-id { font-family: var(--ftp-mono); font-size: .52rem; color: var(--ftp-text-muted); letter-spacing: .08em; }
+.ftp-proof-card p { font-size: .76rem; color: var(--ftp-text-dim); margin: .5rem 0; line-height: 1.55; }
+.ftp-proof-claims { display: flex; gap: .3rem; flex-wrap: wrap; margin-top: .5rem; }
+.ftp-proof-claims button { font-family: var(--ftp-mono); font-size: .52rem; padding: .15rem .45rem; border-radius: 8px; border: 1px solid var(--ftp-border2); background: transparent; color: var(--ftp-text-muted); transition: all .2s; }
+.ftp-proof-claims button:hover { color: var(--ftp-gold); border-color: var(--ftp-border-gold); }
+
+/* MTL tab + blocks */
+.ftp-mtl-item { background: var(--ftp-surface2); border: 1px solid var(--ftp-border); border-radius: 6px; margin-bottom: .6rem; overflow: hidden; }
+.ftp-mtl-item-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .7rem 1rem; cursor: pointer; transition: background .2s; }
+.ftp-mtl-item-head:hover { background: var(--ftp-surface3); }
+.ftp-mtl-item-head h4 { font-family: var(--ftp-serif); font-size: .95rem; color: var(--ftp-text); font-weight: 600; }
+.ftp-mtl-item-head .m-id { font-family: var(--ftp-mono); font-size: .52rem; color: var(--ftp-text-muted); margin-right: .5rem; }
+.ftp-mtl-item-head i { color: var(--ftp-text-muted); font-size: .6rem; transition: transform .3s; }
+.ftp-mtl-item.open .ftp-mtl-item-head i { transform: rotate(180deg); }
+.ftp-mtl-item-body { display: none; padding: .2rem 1rem 1rem; border-top: 1px solid var(--ftp-border); }
+.ftp-mtl-item.open .ftp-mtl-item-body { display: block; }
+.ftp-mtl-eq {
+  font-family: var(--ftp-mono); font-size: .82rem; color: var(--ftp-teal);
+  background: var(--ftp-surface); border: 1px solid var(--ftp-border);
+  border-radius: 5px; padding: .7rem .9rem; margin: .7rem 0;
+  overflow-x: auto; white-space: pre-wrap; word-break: break-word; line-height: 1.7;
+}
+.ftp-mtl-layer-label { font-family: var(--ftp-mono); font-size: .52rem; letter-spacing: .16em; text-transform: uppercase; color: var(--ftp-gold); margin: .8rem 0 .3rem; }
+.ftp-mtl-plain { font-family: var(--ftp-serif); font-size: .95rem; color: var(--ftp-text-dim); line-height: 1.7; }
+.ftp-mtl-word { font-family: var(--ftp-mono); font-size: .7rem; color: var(--ftp-text-muted); line-height: 1.7; background: var(--ftp-surface); padding: .6rem .8rem; border-radius: 5px; }
+.ftp-mtl-insight { font-size: .78rem; color: var(--ftp-blue); border-left: 2px solid var(--ftp-blue); padding-left: .8rem; margin: .6rem 0; font-style: italic; }
+.ftp-mtl-var-table { width: 100%; border-collapse: collapse; margin: .5rem 0; font-size: .72rem; }
+.ftp-mtl-var-table th { font-family: var(--ftp-mono); font-size: .52rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ftp-gold); text-align: left; padding: .35rem .5rem; border-bottom: 1px solid var(--ftp-border-gold); }
+.ftp-mtl-var-table td { padding: .35rem .5rem; border-bottom: 1px solid rgba(255,255,255,.04); color: var(--ftp-text-dim); }
+.ftp-mtl-var-table td:first-child { font-family: var(--ftp-mono); color: var(--ftp-teal); white-space: nowrap; }
+
+/* Mind map tab */
+.ftp-map-legend { display: flex; gap: .8rem; flex-wrap: wrap; margin-bottom: .8rem; font-family: var(--ftp-mono); font-size: .55rem; color: var(--ftp-text-muted); }
+.ftp-map-grid { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
+.ftp-map-node {
+  font-family: var(--ftp-mono); font-size: .58rem; padding: .35rem .6rem;
+  border-radius: 10px; border: 1px solid var(--ftp-border2);
+  background: var(--ftp-surface2); color: var(--ftp-text-dim);
+  cursor: pointer; transition: all .2s; max-width: 260px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.ftp-map-node:hover { border-color: var(--ftp-gold); color: var(--ftp-gold); }
+.ftp-map-node[data-type="claim"] { border-color: var(--ftp-border-gold); }
+.ftp-map-node[data-type="proof"] { border-color: rgba(59,179,154,.3); }
+.ftp-map-node[data-type="mtl"] { border-color: rgba(91,155,213,.3); }
+.ftp-map-node[data-type="root"] { border-color: var(--ftp-gold); color: var(--ftp-gold); background: var(--ftp-gold-dim); }
+.ftp-map-edges { font-family: var(--ftp-mono); font-size: .62rem; color: var(--ftp-text-muted); }
+.ftp-map-edges table { width: 100%; border-collapse: collapse; }
+.ftp-map-edges td { padding: .3rem .5rem; border-bottom: 1px solid rgba(255,255,255,.04); }
+.ftp-map-edges .e-label { color: var(--ftp-gold); }
+
+/* Grade tab / empty states */
+.ftp-empty-state { padding: 1.6rem; text-align: center; color: var(--ftp-text-muted); font-size: .8rem; border: 1px dashed var(--ftp-border2); border-radius: 6px; font-family: var(--ftp-mono); }
+
+/* Search overlay */
+.ftp-search-overlay {
+  position: fixed; inset: 0; z-index: 1100;
+  background: rgba(5,5,5,.9); backdrop-filter: blur(8px);
+  display: none; align-items: flex-start; justify-content: center; padding-top: 12vh;
+}
+.ftp-search-overlay.open { display: flex; }
+.ftp-search-box { width: min(92vw, 640px); background: var(--ftp-surface2); border: 1px solid var(--ftp-border-gold); border-radius: 10px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+.ftp-search-input-row { display: flex; align-items: center; gap: .6rem; padding: .9rem 1.1rem; border-bottom: 1px solid var(--ftp-border); }
+.ftp-search-input-row i { color: var(--ftp-gold); font-size: .7rem; }
+.ftp-search-input-row input { flex: 1; background: transparent; border: 0; outline: 0; color: var(--ftp-text); font-size: .95rem; font-family: var(--ftp-sans); }
+.ftp-search-results { max-height: 50vh; overflow-y: auto; padding: .5rem; }
+.ftp-search-result { display: flex; gap: .6rem; align-items: baseline; padding: .55rem .7rem; border-radius: 5px; cursor: pointer; font-size: .8rem; }
+.ftp-search-result:hover { background: var(--ftp-surface3); }
+.ftp-search-result .r-type { font-family: var(--ftp-mono); font-size: .5rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ftp-gold); border: 1px solid var(--ftp-border-gold); padding: .1rem .4rem; border-radius: 8px; flex-shrink: 0; }
+.ftp-search-result .r-text { color: var(--ftp-text-dim); font-family: var(--ftp-serif); font-size: .9rem; }
+.ftp-search-hint { padding: .6rem 1.1rem; font-family: var(--ftp-mono); font-size: .55rem; color: var(--ftp-text-muted); border-top: 1px solid var(--ftp-border); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MIDDLE LAYER — ISOLATED PAGE HEADER (its own design zone; swappable
+   page-personality block. Never fused into topbar or article body.)
+   Header order: breadcrumbs · domain/stat row · title · subtitle/byline ·
+   pills · tool pills · audio dock · video slot · divider · article.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.ftp-page-wrap { max-width: var(--ftp-article-max); margin: 0 auto; padding: calc(var(--ftp-header-h) + 60px) 1.5rem 0; }
+
+.ftp-page-header { margin-bottom: 0; }
+
+.ftp-breadcrumbs { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin-bottom: 2rem; font-family: var(--ftp-mono); font-size: .58rem; color: var(--ftp-text-muted); letter-spacing: .06em; }
+.ftp-breadcrumb { color: var(--ftp-text-muted); transition: color .2s; }
+.ftp-breadcrumb:hover { color: var(--ftp-gold); }
+.ftp-breadcrumb.current { color: var(--ftp-text-dim); }
+.ftp-breadcrumbs .bc-sep { color: var(--ftp-text-dark); font-size: .5rem; }
+
+.ftp-domain-balance { margin-bottom: 1.6rem; }
+.ftp-domain-balance-label { font-family: var(--ftp-mono); font-size: .52rem; color: var(--ftp-text-muted); letter-spacing: .18em; text-transform: uppercase; margin-bottom: .5rem; }
+.ftp-domain-balance-row { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; }
+.ftp-domain-balance-stats { margin-left: auto; display: flex; gap: .8rem; font-family: var(--ftp-mono); font-size: .58rem; color: var(--ftp-text-muted); }
+.ftp-domain-balance-stats b { color: var(--ftp-gold); font-weight: 500; }
+
+.ftp-article-title {
+  font-family: var(--ftp-serif); font-weight: 400;
+  font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1;
+  color: #fff; letter-spacing: -.01em; margin-bottom: .6rem;
+}
+.ftp-article-subtitle { font-family: var(--ftp-serif); font-style: italic; font-size: 1.15rem; color: var(--ftp-text-dim); margin-bottom: .8rem; line-height: 1.4; }
+.ftp-article-byline { font-family: var(--ftp-mono); font-size: .68rem; color: var(--ftp-text-muted); margin-bottom: 1.6rem; }
+
+.ftp-header-pills { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: .7rem; }
+.ftp-pill {
+  display: inline-flex; align-items: center; gap: .35rem;
+  font-family: var(--ftp-mono); font-size: .58rem; letter-spacing: .04em;
+  padding: .3rem .6rem; border-radius: 999px;
+  border: 1px solid var(--ftp-border2); background: var(--ftp-surface2); color: var(--ftp-text-dim);
+}
+.ftp-pill .pdot { width: 5px; height: 5px; border-radius: 50%; }
+.ftp-pill.gold { border-color: var(--ftp-border-gold); color: var(--ftp-gold); background: var(--ftp-gold-dim); }
+.ftp-pill.status-staging { border-color: rgba(232,197,71,.4); color: #e8c547; background: rgba(232,197,71,.08); }
+.ftp-pill.status-ready { border-color: rgba(59,179,154,.35); color: var(--ftp-teal); background: var(--ftp-teal-dim); }
+
+.ftp-header-tool-pills { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: 1.6rem; }
+.ftp-tool-pill {
+  display: inline-flex; align-items: center; gap: .35rem;
+  font-family: var(--ftp-display); font-size: .56rem; letter-spacing: .14em; text-transform: uppercase;
+  padding: .4rem .8rem; border-radius: 4px; cursor: pointer;
+  border: 1px solid var(--ftp-border); background: transparent; color: var(--ftp-text-muted);
+  transition: all .2s;
+}
+.ftp-tool-pill:hover { color: var(--ftp-gold); border-color: var(--ftp-border-gold); background: var(--ftp-gold-dim); }
+.ftp-tool-pill i { font-size: .55rem; }
+.ftp-tool-pill .tp-count { font-family: var(--ftp-mono); color: var(--ftp-gold); margin-left: .15rem; }
+
+/* Audio dock — lives below the header, NOT in the topbar */
+.ftp-audio-dock { background: var(--ftp-surface2); border: 1px solid var(--ftp-border); border-radius: 8px; padding: .8rem 1rem; margin-bottom: 1.4rem; }
+.ftp-dock-pills { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: .7rem; }
+.ftp-dock-pill {
+  display: inline-flex; align-items: center; gap: .35rem;
+  font-family: var(--ftp-mono); font-size: .56rem; padding: .3rem .65rem;
+  border-radius: 999px; border: 1px solid var(--ftp-border2);
+  background: transparent; color: var(--ftp-text-muted); transition: all .2s;
+}
+.ftp-dock-pill .pill-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ftp-text-muted); }
+.ftp-dock-pill:hover { color: var(--ftp-text-dim); border-color: var(--ftp-border-hi); }
+.ftp-dock-pill.active { color: var(--ftp-gold); border-color: var(--ftp-border-gold); background: var(--ftp-gold-dim); }
+.ftp-dock-pill.active .pill-dot { background: var(--ftp-gold); box-shadow: 0 0 6px var(--ftp-gold-glow); }
+.ftp-dock-pill[data-status="missing"] { display: none; }
+.ftp-dock-body { display: flex; align-items: center; gap: .8rem; }
+.ftp-dock-play {
+  width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+  border: 1px solid var(--ftp-border-gold); background: var(--ftp-gold-dim);
+  color: var(--ftp-gold); display: flex; align-items: center; justify-content: center;
+  font-size: .65rem; transition: all .2s;
+}
+.ftp-dock-play:hover { background: var(--ftp-gold-med); box-shadow: 0 0 12px rgba(212,175,55,.15); }
+.ftp-dock-track-wrap { flex: 1; }
+.ftp-dock-track { height: 4px; background: var(--ftp-surface4); border-radius: 2px; cursor: pointer; position: relative; }
+.ftp-dock-fill { height: 100%; width: 0%; background: var(--ftp-gold); border-radius: 2px; transition: width .2s linear; }
+.ftp-dock-times { display: flex; justify-content: space-between; font-family: var(--ftp-mono); font-size: .55rem; color: var(--ftp-text-muted); margin-top: .3rem; }
+.ftp-dock-vol { background: transparent; border: 0; color: var(--ftp-text-muted); font-size: .7rem; padding: .3rem; transition: color .2s; }
+.ftp-dock-vol:hover { color: var(--ftp-gold); }
+.ftp-dock-speed { background: var(--ftp-surface3); border: 1px solid var(--ftp-border2); border-radius: 4px; color: var(--ftp-text-dim); font-family: var(--ftp-mono); font-size: .58rem; padding: .25rem .4rem; }
+.ftp-dock-empty { display: none; font-family: var(--ftp-mono); font-size: .62rem; color: var(--ftp-text-muted); padding: .3rem 0; }
+.ftp-audio-dock.no-audio .ftp-dock-pills, .ftp-audio-dock.no-audio .ftp-dock-body { display: none; }
+.ftp-audio-dock.no-audio .ftp-dock-empty { display: block; }
+
+/* Video slot — collapses entirely when no ready video */
+.ftp-video-slot { display: none; margin-bottom: 1.4rem; }
+.ftp-video-slot.ready { display: block; }
+.ftp-video-embed { position: relative; padding-top: 56.25%; background: var(--ftp-surface2); border: 1px solid var(--ftp-border); border-radius: 8px; overflow: hidden; }
+.ftp-video-embed iframe, .ftp-video-embed video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+/* Header → article divider: header/media is finished; article starts here */
+.ftp-header-divider { height: 1px; background: linear-gradient(90deg, transparent, var(--ftp-border-gold-hi), transparent); margin: 0 0 2.2rem; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MIDDLE LAYER — ARTICLE BODY + READER LAYERS
+   ═══════════════════════════════════════════════════════════════════════════ */
+.ftp-article { max-width: var(--ftp-article-max); margin: 0 auto; }
+.ftp-reader-layer { display: none; }
+body[data-reading-level="highschool"] .ftp-reader-layer[data-reader-layer="highschool"],
+body[data-reading-level="college"]    .ftp-reader-layer[data-reader-layer="college"],
+body[data-reading-level="phd"]        .ftp-reader-layer[data-reader-layer="phd"] { display: block; }
+.ftp-reader-layer-label {
+  font-family: var(--ftp-mono); font-size: .56rem; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--ftp-text-muted); margin-bottom: 1.6rem; padding: .4rem .8rem;
+  border: 1px dashed var(--ftp-border2); border-radius: 4px; display: inline-block;
+}
+.ftp-reader-layer[data-shell-status="pending"] .ftp-reader-layer-label { color: #e8c547; border-color: rgba(232,197,71,.3); }
+
+.ftp-article section { margin-bottom: 1rem; }
+.ftp-article h1 { display: none; } /* title lives in the isolated page header */
+.ftp-article h2 { font-family: var(--ftp-serif); font-size: 1.55rem; color: #fff; font-weight: 400; margin: 2.8rem 0 1rem; padding-top: 1.4rem; border-top: 1px solid var(--ftp-border); letter-spacing: -.01em; }
+.ftp-article h2 span { color: var(--ftp-gold); font-family: var(--ftp-mono); font-size: .9rem; letter-spacing: .06em; margin-right: .5rem; }
+.ftp-article h3 { font-family: var(--ftp-serif); font-size: 1.2rem; color: var(--ftp-text); font-weight: 600; margin: 2rem 0 .7rem; }
+.ftp-article h3 span { color: var(--ftp-teal); font-family: var(--ftp-mono); font-size: .75rem; margin-right: .4rem; }
+.ftp-article p { font-family: var(--ftp-serif); font-size: 1.08rem; color: var(--ftp-text-dim); margin-bottom: 1.2rem; line-height: 1.78; }
+.ftp-article strong { color: var(--ftp-text); font-weight: 600; }
+.ftp-article em { color: var(--ftp-text); }
+.ftp-article a { color: var(--ftp-gold); border-bottom: 1px solid var(--ftp-border-gold); }
+.ftp-article ul, .ftp-article ol { margin: .8rem 0 1.4rem 1.5rem; font-family: var(--ftp-serif); font-size: 1.02rem; color: var(--ftp-text-dim); line-height: 1.75; }
+.ftp-article li { margin-bottom: .45rem; }
+.ftp-article blockquote { border-left: 2px solid var(--ftp-gold); padding-left: 1.2rem; margin: 1.5rem 0; font-style: italic; color: var(--ftp-text-dim); font-family: var(--ftp-serif); font-size: 1.02rem; }
+.ftp-article table { width: 100%; border-collapse: collapse; margin: 1.2rem 0 1.6rem; font-size: .82rem; }
+.ftp-article th { font-family: var(--ftp-mono); font-size: .55rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ftp-gold); text-align: left; padding: .45rem .6rem; border-bottom: 1px solid var(--ftp-border-gold); }
+.ftp-article td { padding: .45rem .6rem; border-bottom: 1px solid rgba(255,255,255,.04); color: var(--ftp-text-dim); font-family: var(--ftp-serif); font-size: .95rem; }
+.ftp-article code { font-family: var(--ftp-mono); font-size: .82rem; background: var(--ftp-surface2); padding: .12rem .4rem; border-radius: 3px; color: var(--ftp-gold); }
+.ftp-article pre { background: var(--ftp-surface2); border: 1px solid var(--ftp-border); border-radius: 6px; padding: 1rem; overflow-x: auto; margin: 1.4rem 0; }
+.ftp-article pre code { background: none; padding: 0; font-size: .78rem; color: var(--ftp-text-dim); }
+
+/* MathML equations */
+.ftp-article math { color: var(--ftp-teal); font-size: 1.02em; }
+.ftp-article math[display="block"] { display: block; text-align: center; margin: 1.4rem 0; padding: 1rem; background: var(--ftp-surface); border: 1px solid var(--ftp-border); border-radius: 6px; overflow-x: auto; font-size: 1.15rem; }
+
+/* Inline claim anchors — exact sentence, clickable, gold-underlined */
+.ftp-claim-sentence {
+  border-bottom: 2px solid var(--ftp-gold);
+  background: rgba(212,175,55,.08);
+  cursor: pointer; padding: 0 .12rem;
+  transition: background .25s, color .25s;
+}
+.ftp-claim-sentence:hover { background: rgba(212,175,55,.18); color: var(--ftp-text); }
+.ftp-claim-sentence.open { color: #fff; background: rgba(212,175,55,.2); }
+
+/* Claim drawer — sticky inline drawer: claim + proof/evidence + MTL + kill */
+.ftp-claim-drawer {
+  display: none; margin: .8rem 0 1.4rem; padding: 1.1rem 1.2rem;
+  border-left: 3px solid var(--ftp-gold);
+  background: var(--ftp-surface2); border-radius: 0 8px 8px 0;
+  font-size: .85rem;
+}
+.ftp-claim-drawer.open { display: block; }
+.ftp-claim-drawer .cd-header { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin-bottom: .6rem; }
+.ftp-claim-drawer .cd-id { font-family: var(--ftp-mono); font-size: .55rem; color: var(--ftp-text-muted); letter-spacing: .08em; }
+.ftp-claim-drawer .cd-formal { font-family: var(--ftp-serif); font-size: .98rem; color: var(--ftp-text); margin-bottom: .8rem; line-height: 1.6; }
+.ftp-claim-drawer h5 { font-family: var(--ftp-mono); font-size: .55rem; letter-spacing: .16em; text-transform: uppercase; color: var(--ftp-gold); margin: .9rem 0 .4rem; }
+.ftp-claim-drawer .cd-derivation span { display: block; font-size: .8rem; color: var(--ftp-text-dim); padding: .3rem 0 .3rem .9rem; border-left: 1px solid var(--ftp-border2); margin-left: .2rem; line-height: 1.55; }
+.ftp-claim-drawer .cd-kill { font-size: .8rem; color: var(--ftp-red); background: var(--ftp-red-dim); border: 1px solid rgba(201,64,64,.25); border-radius: 5px; padding: .6rem .8rem; line-height: 1.55; }
+.ftp-claim-drawer .cd-proof { background: var(--ftp-surface); border: 1px solid var(--ftp-border); border-radius: 5px; padding: .6rem .8rem; margin-bottom: .5rem; }
+.ftp-claim-drawer .cd-proof b { color: var(--ftp-text); font-size: .82rem; }
+.ftp-claim-drawer .cd-proof p { font-size: .76rem !important; color: var(--ftp-text-dim) !important; margin: .3rem 0 0 !important; font-family: var(--ftp-sans) !important; }
+.ftp-claim-drawer .cd-mtl { font-family: var(--ftp-mono); font-size: .72rem; color: var(--ftp-teal); background: var(--ftp-surface); border-radius: 5px; padding: .6rem .8rem; }
+.ftp-claim-drawer .cd-none { font-size: .72rem; color: var(--ftp-text-muted); font-family: var(--ftp-mono); }
+
+/* Inline glyph beacons + inline MTL objects (optional per contract) */
+.ftp-glyph { border-bottom: 1px dashed var(--ftp-purple); cursor: pointer; color: var(--ftp-text); }
+.ftp-glyph:hover { color: var(--ftp-purple); }
+.ftp-mtl-block { border: 1px solid var(--ftp-border); border-left: 3px solid var(--ftp-teal); background: var(--ftp-surface2); border-radius: 0 8px 8px 0; padding: 1rem 1.2rem; margin: 1.4rem 0; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   BOTTOM LAYER — mini player · light nav · audit · reference blocks ·
+   bottom equation · closing mark · settings
+   ═══════════════════════════════════════════════════════════════════════════ */
+.ftp-dock-mini {
+  position: fixed; bottom: 1rem; right: 1rem; z-index: 900;
+  display: flex; align-items: center; gap: .5rem;
+  background: rgba(10,10,10,.95); border: 1px solid var(--ftp-border-gold);
+  border-radius: 999px; padding: .35rem .8rem .35rem .35rem;
+  opacity: 0; pointer-events: none; transform: translateY(10px);
+  transition: all .3s; backdrop-filter: blur(12px);
+}
+.ftp-dock-mini.visible { opacity: 1; pointer-events: auto; transform: none; }
+.ftp-mini-play { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--ftp-border-gold); background: var(--ftp-gold-dim); color: var(--ftp-gold); font-size: .5rem; display: flex; align-items: center; justify-content: center; }
+.ftp-mini-label { font-family: var(--ftp-mono); font-size: .55rem; color: var(--ftp-text-dim); }
+
+.ftp-bottom-wrap { max-width: var(--ftp-max); margin: 3rem auto 0; padding: 0 1.5rem; }
+
+.ftp-light-nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 1.2rem 0; border-top: 1px solid var(--ftp-border);
+  font-family: var(--ftp-mono); font-size: .66rem;
+}
+.ftp-light-nav > a { display: flex; align-items: center; gap: .5rem; color: var(--ftp-text-dim); padding: .5rem .8rem; border: 1px solid var(--ftp-border); border-radius: 6px; transition: all .25s; max-width: 30%; }
+.ftp-light-nav > a:hover { color: var(--ftp-gold); border-color: var(--ftp-border-gold); }
+.ftp-light-nav > a.disabled { opacity: .3; pointer-events: none; }
+.ftp-nav-center { display: flex; flex-direction: column; align-items: center; gap: .35rem; }
+.ftp-nav-center .series-home { font-family: var(--ftp-display); font-size: .58rem; letter-spacing: .2em; text-transform: uppercase; color: var(--ftp-text-dim); padding: .45rem 1rem; border: 1px solid var(--ftp-border); border-radius: 5px; background: var(--ftp-surface2); transition: all .25s; }
+.ftp-nav-center .series-home:hover { color: var(--ftp-gold); border-color: var(--ftp-gold); }
+.ftp-nav-center .ftp-site-home { font-size: .52rem; color: var(--ftp-text-muted); letter-spacing: .1em; }
+.ftp-nav-center .ftp-site-home:hover { color: var(--ftp-gold); }
+
+.ftp-audit-box { background: var(--ftp-surface2); border: 1px solid var(--ftp-border); border-radius: 10px; padding: 2.2rem 2rem; text-align: center; position: relative; overflow: hidden; margin-top: 2rem; }
+.ftp-audit-box::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 60%; height: 1px; background: linear-gradient(90deg, transparent, var(--ftp-gold), transparent); opacity: .4; }
+.ftp-audit-head { font-family: var(--ftp-mono); font-size: .68rem; letter-spacing: .3em; color: var(--ftp-gold); text-transform: uppercase; margin-bottom: .9rem; }
+.ftp-audit-intro { font-size: .85rem; color: var(--ftp-text-dim); margin: 0 auto .8rem; max-width: 640px; }
+.ftp-audit-covenant { font-size: .76rem; color: var(--ftp-text-muted); margin: 0 auto 1.8rem; max-width: 640px; padding: .8rem 1.2rem; border-left: 2px solid rgba(212,175,55,.3); border-right: 2px solid rgba(212,175,55,.3); background: rgba(212,175,55,.04); line-height: 1.6; font-style: italic; }
+.ftp-audit-covenant b { color: var(--ftp-gold); font-weight: 500; font-style: normal; }
+.ftp-audit-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; text-align: left; }
+.ftp-audit-col { padding: 1.1rem; border-radius: 8px; border: 1px solid var(--ftp-border); }
+.ftp-audit-col h4 { font-family: var(--ftp-mono); font-size: .6rem; letter-spacing: .18em; text-transform: uppercase; margin-bottom: .7rem; }
+.ftp-audit-col ul { list-style: none; font-size: .78rem; color: var(--ftp-text-dim); line-height: 1.55; }
+.ftp-audit-col li { padding: .4rem 0; border-bottom: 1px solid rgba(255,255,255,.04); }
+.ftp-audit-col li:last-child { border-bottom: 0; }
+.ftp-ac-right { border-color: rgba(59,179,154,.2); } .ftp-ac-right h4 { color: var(--ftp-teal); }
+.ftp-ac-over { border-color: rgba(212,175,55,.2); } .ftp-ac-over h4 { color: var(--ftp-gold); }
+.ftp-ac-wrong { border-color: rgba(201,64,64,.2); } .ftp-ac-wrong h4 { color: var(--ftp-red); }
+
+.ftp-gold-divider-line { height: 1px; background: linear-gradient(90deg, transparent, rgba(212,175,55,.3), transparent); margin: 2.5rem 0 0; }
+
+.ftp-reference-blocks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.2rem; padding: 2rem 0 0; }
+.ftp-ref-block { background: var(--ftp-surface2); border: 1px solid var(--ftp-border); border-radius: 8px; padding: 1.1rem 1.2rem; }
+.ftp-ref-block .rb-kicker { font-family: var(--ftp-mono); font-size: .52rem; letter-spacing: .2em; text-transform: uppercase; color: var(--ftp-text-muted); margin-bottom: .7rem; display: flex; align-items: center; gap: .5rem; }
+.ftp-ref-block .rb-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ftp-gold); box-shadow: 0 0 6px var(--ftp-gold-glow); }
+.ftp-ref-links { display: flex; flex-direction: column; gap: .15rem; }
+.ftp-ref-links a { display: flex; align-items: center; gap: .6rem; padding: .4rem .5rem; border-radius: 4px; font-size: .78rem; color: var(--ftp-text-dim); transition: all .2s; }
+.ftp-ref-links a:hover { color: var(--ftp-gold); background: var(--ftp-gold-dim); }
+.ftp-ref-links a i { font-size: .6rem; color: var(--ftp-gold); opacity: .5; width: 14px; text-align: center; }
+.ftp-ref-links a:hover i { opacity: 1; }
+.ftp-ref-links a small { margin-left: auto; font-family: var(--ftp-mono); font-size: .52rem; color: var(--ftp-text-muted); }
+
+.ftp-bottom { text-align: center; padding: 2.5rem 0 0; }
+.ftp-bottom-equation { font-family: var(--ftp-mono); font-size: .72rem; color: var(--ftp-gold); opacity: .5; letter-spacing: .05em; margin-bottom: .6rem; }
+.ftp-bottom-copy { color: var(--ftp-text-muted); font-size: .66rem; margin: .25rem 0; }
+.ftp-bottom-vow { font-family: var(--ftp-serif); font-style: italic; color: var(--ftp-text-muted); font-size: .82rem; margin-top: .8rem; }
+
+.ftp-closing-mark { text-align: center; padding: 3rem 1rem 3.5rem; border-top: 1px solid var(--ftp-border); margin-top: 2.5rem; position: relative; overflow: hidden; background: var(--ftp-surface); }
+.ftp-closing-mark::before { content: ''; position: absolute; top: 50%; left: 50%; width: 300px; height: 300px; background: radial-gradient(circle, rgba(212,175,55,.08), transparent 70%); transform: translate(-50%,-50%); pointer-events: none; animation: ftp-pulse-gold 4s ease-in-out infinite; }
+@keyframes ftp-pulse-gold { 0%,100% { opacity: .6; } 50% { opacity: 1; } }
+.ftp-door-num { font-family: var(--ftp-mono); font-size: 2.2rem; color: var(--ftp-gold); letter-spacing: .15em; margin-bottom: .5rem; transition: all .5s; position: relative; }
+.ftp-door-num:hover { text-shadow: 0 0 30px var(--ftp-gold-glow), 0 0 60px rgba(212,175,55,.2); letter-spacing: .22em; }
+.ftp-door-sub { font-family: var(--ftp-serif); font-style: italic; font-size: .95rem; color: var(--ftp-text-muted); max-width: 400px; margin: 0 auto; line-height: 1.5; }
+.ftp-door-mark { display: block; width: 40px; height: 1px; background: linear-gradient(90deg, transparent, var(--ftp-gold), transparent); margin: 1.2rem auto 0; opacity: .4; }
+
+/* Settings (local reader preferences — localStorage only, no accounts) */
+.ftp-settings-btn {
+  position: fixed; bottom: 1rem; left: 1rem; z-index: 900;
+  width: 34px; height: 34px; border-radius: 50%;
+  background: rgba(10,10,10,.95); border: 1px solid var(--ftp-border2);
+  color: var(--ftp-text-muted); font-size: .65rem;
+  display: flex; align-items: center; justify-content: center; transition: all .25s;
+}
+.ftp-settings-btn:hover { color: var(--ftp-gold); border-color: var(--ftp-border-gold); }
+.ftp-settings-panel {
+  position: fixed; bottom: 3.4rem; left: 1rem; z-index: 901;
+  width: min(88vw, 300px); background: var(--ftp-surface2);
+  border: 1px solid var(--ftp-border-gold); border-radius: 10px;
+  padding: 1rem 1.1rem; display: none; box-shadow: 0 16px 40px rgba(0,0,0,.5);
+}
+.ftp-settings-panel.open { display: block; }
+.ftp-settings-panel h4 { font-family: var(--ftp-mono); font-size: .56rem; letter-spacing: .2em; text-transform: uppercase; color: var(--ftp-gold); margin-bottom: .8rem; }
+.ftp-setting-row { display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .4rem 0; border-bottom: 1px solid rgba(255,255,255,.03); }
+.ftp-setting-row:last-child { border-bottom: 0; }
+.ftp-setting-row label { font-size: .72rem; color: var(--ftp-text-dim); }
+.ftp-setting-row select { background: var(--ftp-surface3); border: 1px solid var(--ftp-border2); border-radius: 4px; color: var(--ftp-text-dim); font-family: var(--ftp-mono); font-size: .58rem; padding: .25rem .4rem; }
+.ftp-setting-note { margin-top: .7rem; font-family: var(--ftp-mono); font-size: .5rem; color: var(--ftp-text-muted); line-height: 1.5; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  .ftp-domains { display: none; }
+  .ftp-audit-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .ftp-brand-name { display: none; }
+  .ftp-search-btn kbd { display: none; }
+  .ftp-level { font-size: .5rem; padding: .3rem .4rem; }
+  .ftp-tool-link span, .ftp-tool-btn span { display: none; }
+  .ftp-light-nav { flex-direction: column; gap: .6rem; }
+  .ftp-light-nav > a { max-width: 100%; }
+  .ftp-domain-balance-stats { display: none; }
+  .ftp-dock-mini { bottom: .7rem; right: .7rem; }
+}
+
+</style>
+</head>
+
+<body data-shell-version="ftp-shell-v3.0.0" data-shell-template="ftp-canonical-shell" data-shell-contract="#shell-data" data-reading-level="college">
+
+<!-- ╔══════════════════════════════════════════════════════════════════════╗
+     ║  FTP SHELL — GROUP: TOP                                              ║
+     ║  fixed topbar · panel toggle · verification panel · mind map ·       ║
+     ║  rigor grade · search overlay                                        ║
+     ║  RULE: no article title, no byline, no audio player, no audit here.  ║
+     ╚══════════════════════════════════════════════════════════════════════╝ -->
+<!-- FTP_SHELL_GROUP:TOP START -->
+
+<!-- FTP_SHELL_ZONE:TOPBAR START role=global_navigation fixed=true -->
+<header class="ftp-top" id="ftpTopBar"
+        data-shell-zone="topbar" data-shell-role="global_navigation" data-shell-fixed="true"
+        data-json-source="domains,verification,settings" data-output-slot="topbar" data-rail-code="1T">
+  <div class="ftp-top-inner" data-shell-part="topbar.inner">
+
+    <!-- Brand / chi mark — pinned to the LEFT edge -->
+    <a href="https://faiththruphysics.com" class="ftp-brand" id="ftpBrand" title="Faith thru Physics"
+       data-shell-zone="topbar" data-shell-role="brand_home_link"
+       data-json-source="navigation.site_home" data-output-slot="topbar.brand" data-rail-code="0M">
+      <span class="ftp-brand-chi">&chi;</span>
+      <span class="ftp-brand-name">Faith thru Physics</span>
+    </a>
+
+    <span class="ftp-vdiv" aria-hidden="true"></span>
+
+    <!-- Domain pills (rendered from domains[]) -->
+    <div class="ftp-domains" id="ftpDomains"
+         data-shell-zone="topbar" data-shell-role="domain_pills"
+         data-json-source="domains" data-output-slot="topbar.domains" data-rail-code="1T">
+      <!-- rendered by renderDomains() -->
+    </div>
+
+    <!-- Chi coherence badge — hidden unless verification.chi exists -->
+    <button class="ftp-chi-badge" id="ftpChiBadge" title="Coherence Score" style="display:none"
+            data-shell-zone="topbar" data-shell-role="chi_badge"
+            data-json-source="verification.chi" data-output-slot="topbar.chi" data-rail-code="1T">
+      <i class="fas fa-wave-square"></i>
+      <span id="ftpChiValue">χ —</span>
+    </button>
+
+    <span class="ftp-spacer"></span>
+
+    <!-- Reading level controls — center zone -->
+    <div class="ftp-levels" id="ftpReadingLevels" role="tablist" aria-label="Reading level"
+         data-shell-zone="topbar" data-shell-role="reading_level_controls"
+         data-json-source="reader_layers" data-output-slot="topbar.reading_levels" data-rail-code="9R">
+      <button class="ftp-level" data-level="highschool" data-output-slot="reading_level.highschool" role="tab"
+              data-shell-role="reader_level_button" data-json-source="reader_layers.highschool">High School</button>
+      <button class="ftp-level active" data-level="college" data-output-slot="reading_level.college" role="tab"
+              data-shell-role="reader_level_button" data-json-source="reader_layers.college">College</button>
+      <button class="ftp-level" data-level="phd" data-output-slot="reading_level.phd" role="tab"
+              data-shell-role="reader_level_button" data-json-source="reader_layers.phd">PhD</button>
+    </div>
+
+    <span class="ftp-spacer"></span>
+
+    <!-- RIGHT CLUSTER: tool controls + search pinned to the RIGHT edge -->
+    <div class="ftp-right-cluster" data-shell-part="topbar.tool_cluster">
+
+      <!-- Mind map control — hidden when mindmap.status is missing -->
+      <button class="ftp-tool-btn" id="ftpMindMapBtn" title="Mind Map" style="display:none"
+              data-shell-zone="topbar" data-shell-role="mindmap_control"
+              data-json-source="mindmap" data-output-slot="topbar.mindmap" data-rail-code="11X"
+              onclick="ftp.openPanelTab('map')">
+        <i class="fas fa-diagram-project"></i><span>Map</span>
+      </button>
+
+      <!-- Paper grader / standards control — hidden when paperGrade.status is missing -->
+      <button class="ftp-tool-btn" id="ftpPaperGradeBtn" title="Rigor Grade" style="display:none"
+              data-shell-zone="topbar" data-shell-role="paper_grade_control"
+              data-json-source="paperGrade" data-output-slot="topbar.paper_grade" data-rail-code="19G"
+              onclick="ftp.openPanelTab('grade')">
+        <i class="fas fa-graduation-cap"></i><span>Rigor Grade</span>
+      </button>
+
+      <a href="/equation/" class="ftp-tool-link" title="Math Translation Layer (site)">
+        <i class="fas fa-square-root-alt"></i><span>MTL</span>
+      </a>
+      <a href="/proof-explorer/" class="ftp-tool-link" title="Proof Explorer (site)">
+        <i class="fas fa-project-diagram"></i><span>Proof</span>
+      </a>
+
+      <span class="ftp-vdiv" aria-hidden="true"></span>
+
+      <button class="ftp-search-btn" id="ftpSearchBtn" title="Search (Ctrl+K)"
+              data-shell-zone="topbar" data-shell-role="search_control"
+              data-json-source="claims,proofs,mtl,terms" data-output-slot="topbar.search" data-rail-code="11X"
+              onclick="ftp.openSearch()">
+        <i class="fas fa-search" style="font-size:.55rem"></i>
+        <kbd>Ctrl+K</kbd>
+      </button>
+    </div>
+
+  </div>
+</header>
+<!-- FTP_SHELL_ZONE:TOPBAR END -->
+
+<!-- Panel toggle handle — label: "Verification" (preferred; claims+proofs live inside as tabs) -->
+<div class="ftp-panel-toggle" id="ftpPanelToggle"
+     data-shell-zone="panel_toggle" data-shell-role="verification_panel_handle"
+     data-json-source="verification" data-output-slot="panel.handle" data-rail-code="1T"
+     onclick="ftp.togglePanel()">
+  <span style="display:flex;align-items:center;gap:.5rem">
+    <i class="fas fa-shield-alt" style="color:var(--ftp-gold);font-size:.55rem"></i>
+    <span>Verification</span>
+    <span class="p-badge" id="ftpPanelBadge">checking…</span>
+  </span>
+  <i class="fas fa-chevron-down"></i>
+</div>
+
+<!-- FTP_SHELL_ZONE:VERIFICATION_PANEL START role=tool_panel -->
+<div class="ftp-panel" id="ftpPanel"
+     data-shell-zone="verification_panel" data-shell-role="tool_panel"
+     data-json-source="verification,claims,proofs,mtl,mindmap,paperGrade" data-output-slot="panel" data-rail-code="1T">
+  <div class="ftp-panel-inner" data-shell-part="panel.inner">
+
+    <div class="ftp-panel-tabs" data-shell-part="panel.tabs">
+      <button class="ftp-panel-tab active" data-tab="verify" data-output-slot="panel.verify" data-rail-code="1T"
+              data-shell-role="panel_tab" data-json-source="verification" onclick="ftp.switchTab('verify')">
+        <i class="fas fa-shield-alt" style="margin-right:.3rem"></i>Verification
+      </button>
+      <button class="ftp-panel-tab" data-tab="claims" data-output-slot="panel.claims" data-rail-code="3C"
+              data-shell-role="panel_tab" data-json-source="claims" onclick="ftp.switchTab('claims')">
+        <i class="fas fa-bullseye" style="margin-right:.3rem"></i>Claims
+      </button>
+      <button class="ftp-panel-tab" data-tab="proofs" data-output-slot="panel.proofs" data-rail-code="4P"
+              data-shell-role="panel_tab" data-json-source="proofs" onclick="ftp.switchTab('proofs')">
+        <i class="fas fa-project-diagram" style="margin-right:.3rem"></i>Proofs
+      </button>
+      <button class="ftp-panel-tab" data-tab="mtl" data-output-slot="panel.mtl" data-rail-code="5M"
+              data-shell-role="panel_tab" data-json-source="mtl" onclick="ftp.switchTab('mtl')">
+        <i class="fas fa-square-root-alt" style="margin-right:.3rem"></i>Math Translation
+      </button>
+      <button class="ftp-panel-tab" data-tab="map" data-output-slot="panel.map" data-rail-code="11X"
+              data-shell-role="panel_tab" data-json-source="mindmap" onclick="ftp.switchTab('map')">
+        <i class="fas fa-diagram-project" style="margin-right:.3rem"></i>Mind Map
+      </button>
+      <button class="ftp-panel-tab" data-tab="grade" data-output-slot="panel.grade" data-rail-code="19G"
+              data-shell-role="panel_tab" data-json-source="paperGrade" onclick="ftp.switchTab('grade')">
+        <i class="fas fa-graduation-cap" style="margin-right:.3rem"></i>Rigor Grade
+      </button>
+    </div>
+
+    <!-- Tab: Verification (cards rendered from verification[]) -->
+    <div class="ftp-panel-section active" id="tab-verify"
+         data-shell-part="panel.section.verify" data-json-source="verification" data-rail-code="1T">
+      <div class="ftp-vgrid" id="ftpVerifyGrid"><!-- rendered by renderVerificationTab() --></div>
+    </div>
+
+    <!-- Tab: Claims (Evidence Map view of claims[]) -->
+    <div class="ftp-panel-section" id="tab-claims"
+         data-shell-part="panel.section.claims" data-json-source="claims" data-rail-code="3C">
+      <div class="ftp-claims-list" id="ftpClaimsList"><!-- rendered by renderClaimsTab() --></div>
+    </div>
+
+    <!-- Tab: Proofs (proofs[] — kept distinct from claims in data, linked by claimIds) -->
+    <div class="ftp-panel-section" id="tab-proofs"
+         data-shell-part="panel.section.proofs" data-json-source="proofs" data-rail-code="4P">
+      <div class="ftp-proof-list" id="ftpProofList"><!-- rendered by renderProofsTab() --></div>
+    </div>
+
+    <!-- Tab: Math Translation Layer (mtl[] three-layer blocks) -->
+    <div class="ftp-panel-section" id="tab-mtl"
+         data-shell-part="panel.section.mtl" data-json-source="mtl" data-rail-code="5M">
+      <div id="ftpMtlList"><!-- rendered by renderMtlTab() --></div>
+    </div>
+
+    <!-- Tab: Mind Map — also the target of #ftpMindMapBtn -->
+    <div class="ftp-panel-section" id="tab-map"
+         data-shell-part="panel.section.map" data-json-source="mindmap" data-rail-code="11X">
+      <div id="ftpMindMapPanel"
+           data-shell-zone="mindmap_panel" data-shell-role="mindmap_view"
+           data-json-source="mindmap" data-output-slot="panel.map.view" data-rail-code="11X">
+        <!-- rendered by renderMapTab() -->
+      </div>
+    </div>
+
+    <!-- Tab: Rigor Grade — also the target of #ftpPaperGradeBtn -->
+    <div class="ftp-panel-section" id="tab-grade"
+         data-shell-part="panel.section.grade" data-json-source="paperGrade" data-rail-code="19G">
+      <div id="ftpPaperGradePanel"
+           data-shell-zone="paper_grade_panel" data-shell-role="paper_grade_view"
+           data-json-source="paperGrade" data-output-slot="panel.grade.view" data-rail-code="19G">
+        <!-- rendered by renderGradeTab() -->
+      </div>
+    </div>
+
+  </div>
+</div>
+<!-- FTP_SHELL_ZONE:VERIFICATION_PANEL END -->
+
+<!-- FTP_SHELL_ZONE:SEARCH_OVERLAY START role=page_search -->
+<div class="ftp-search-overlay" id="ftpSearchOverlay"
+     data-shell-zone="search_overlay" data-shell-role="page_search"
+     data-json-source="claims,proofs,mtl,terms" data-output-slot="search.results" data-rail-code="11X"
+     onclick="if(event.target===this)ftp.closeSearch()">
+  <div class="ftp-search-box" data-shell-part="search.box">
+    <div class="ftp-search-input-row">
+      <i class="fas fa-search"></i>
+      <input id="ftpSearchInput" type="text" placeholder="Search claims, proofs, equations, definitions…"
+             data-shell-part="search.input" oninput="ftp.runSearch(this.value)"/>
+      <button class="ftp-tool-btn" onclick="ftp.closeSearch()" title="Close (Esc)"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="ftp-search-results" id="ftpSearchResults" data-shell-part="search.results"></div>
+    <div class="ftp-search-hint">Esc to close · claim results scroll to the exact sentence and open its drawer</div>
+  </div>
+</div>
+<!-- FTP_SHELL_ZONE:SEARCH_OVERLAY END -->
+
+<!-- FTP_SHELL_GROUP:TOP END -->
+
+<!-- ╔══════════════════════════════════════════════════════════════════════╗
+     ║  FTP SHELL — GROUP: MIDDLE                                           ║
+     ║  isolated page header · audio dock · video slot · article body       ║
+     ╚══════════════════════════════════════════════════════════════════════╝ -->
+<!-- FTP_SHELL_GROUP:MIDDLE START -->
+
+<div class="ftp-page-wrap">
+
+  <!-- FTP_SHELL_ZONE:PAGE_HEADER START role=page_identity profile=proof -->
+  <!-- Header Isolation Rule: this block is its own design zone. Swap header
+       typography/layout per page WITHOUT touching topbar or bottom shell. -->
+  <header class="ftp-page-header" id="ftpPageHeader"
+          data-shell-zone="page_header" data-shell-role="page_identity" data-header-profile="proof"
+          data-json-source="page,domains,verification,stats" data-output-slot="header" data-rail-code="0M">
+
+    <!-- Breadcrumbs — compact, feeds schema; never visual clutter -->
+    <nav class="ftp-breadcrumbs" id="ftpBreadcrumbs" aria-label="Breadcrumb"
+         data-shell-zone="page_header" data-shell-role="breadcrumbs"
+         data-json-source="breadcrumbs" data-output-slot="header.breadcrumbs" data-rail-code="16O">
+      <!-- rendered by renderBreadcrumbs() as .ftp-breadcrumb items -->
+    </nav>
+
+    <!-- 1. Domain / stat balance row -->
+    <div class="ftp-domain-balance" id="ftpDomainBalance"
+         data-shell-zone="page_header" data-shell-role="domain_stat_row"
+         data-json-source="domains,stats" data-output-slot="header.domain_balance" data-rail-code="1T">
+      <div class="ftp-domain-balance-label" data-shell-part="header.domain_balance.label">Domains · Page Load</div>
+      <div class="ftp-domain-balance-row" id="ftpDomainBalanceRow" data-shell-part="header.domain_balance.row">
+        <!-- rendered by renderDomainBalance() -->
+      </div>
+    </div>
+
+    <!-- 2. Title -->
+    <h1 class="ftp-article-title" id="ftpArticleTitle"
+        data-shell-zone="page_header" data-shell-role="article_title"
+        data-json-source="page.title" data-output-slot="header.title" data-rail-code="0M"></h1>
+
+    <!-- 3. Subtitle / byline -->
+    <p class="ftp-article-subtitle" id="ftpArticleSubtitle"
+       data-shell-zone="page_header" data-shell-role="article_subtitle"
+       data-json-source="page.subtitle" data-output-slot="header.subtitle" data-rail-code="0M"></p>
+    <div class="ftp-article-byline" id="ftpArticleByline"
+         data-shell-zone="page_header" data-shell-role="article_byline"
+         data-json-source="page.byline" data-output-slot="header.byline" data-rail-code="0M"></div>
+
+    <!-- 4. High-value header pills (domain / chi / verification / counts / audio presence) -->
+    <div class="ftp-header-pills" id="ftpHeaderPills"
+         data-shell-zone="page_header" data-shell-role="header_pills"
+         data-json-source="domains,verification,stats,audio" data-output-slot="header.pills" data-rail-code="1T">
+      <!-- rendered by renderHeaderPills() -->
+    </div>
+
+    <!-- 5. Secondary tool pills: Claims / Proofs / MTL / formalPaper (hidden if missing) -->
+    <div class="ftp-header-tool-pills" id="ftpHeaderToolPills"
+         data-shell-zone="page_header" data-shell-role="header_tool_pills"
+         data-json-source="claims,proofs,mtl,formalPaper" data-output-slot="header.tool_pills" data-rail-code="3C">
+      <button class="ftp-tool-pill" id="ftpHeaderClaimPill"
+              data-shell-zone="page_header" data-shell-role="claim_summary_pill"
+              data-json-source="claims" data-output-slot="header.pills.claims" data-rail-code="3C"
+              onclick="ftp.openPanelTab('claims')">
+        <i class="fas fa-bullseye"></i>Claims<span class="tp-count" id="ftpHeaderClaimCount"></span>
+      </button>
+      <button class="ftp-tool-pill" id="ftpHeaderProofPill"
+              data-shell-zone="page_header" data-shell-role="proof_summary_pill"
+              data-json-source="proofs" data-output-slot="header.pills.proofs" data-rail-code="4P"
+              onclick="ftp.openPanelTab('proofs')">
+        <i class="fas fa-project-diagram"></i>Proofs<span class="tp-count" id="ftpHeaderProofCount"></span>
+      </button>
+      <button class="ftp-tool-pill" id="ftpHeaderMtlPill"
+              data-shell-zone="page_header" data-shell-role="mtl_summary_pill"
+              data-json-source="mtl" data-output-slot="header.pills.mtl" data-rail-code="5M"
+              onclick="ftp.openPanelTab('mtl')">
+        <i class="fas fa-square-root-alt"></i>MTL<span class="tp-count" id="ftpHeaderMtlCount"></span>
+      </button>
+      <!-- Formal paper link pill — hidden unless formalPaper.status is ready -->
+      <a class="ftp-tool-pill" id="ftpFormalPaperPill" style="display:none" href="#" target="_blank" rel="noopener"
+         data-shell-zone="page_header" data-shell-role="formal_paper_link"
+         data-json-source="formalPaper" data-output-slot="header.pills.formal_paper" data-rail-code="17F">
+        <i class="fas fa-file-lines"></i><span id="ftpFormalPaperLabel">Formal Paper</span>
+      </a>
+    </div>
+
+    <!-- 6. Audio player / media dock — below title/header, NOT in topbar -->
+    <!-- FTP_SHELL_ZONE:AUDIO_PLAYER START role=primary_audio_dock -->
+    <div class="ftp-audio-dock" id="ftpAudioDock"
+         data-shell-zone="audio_player" data-shell-role="primary_audio_dock"
+         data-json-source="audio" data-output-slot="audio_player.primary" data-rail-code="10N">
+      <div class="ftp-dock-pills" id="ftpMusicSource" data-shell-part="audio.source_pills" data-json-source="audio">
+        <!-- rendered by renderAudio(): one pill per ready audio[] entry; missing entries hidden -->
+      </div>
+      <div class="ftp-dock-body" id="ftpDockBody" data-shell-part="audio.controls">
+        <button class="ftp-dock-play" id="ftpDockPlay" onclick="ftp.audioToggle()" aria-label="Play or pause">
+          <i class="fas fa-play" id="ftpDockPlayIcon"></i>
+        </button>
+        <div class="ftp-dock-track-wrap">
+          <div class="ftp-dock-track" id="ftpDockTrack" onclick="ftp.audioSeek(event)">
+            <div class="ftp-dock-fill" id="ftpDockFill"></div>
+          </div>
+          <div class="ftp-dock-times">
+            <span id="ftpDockCurrent">0:00</span>
+            <span id="ftpDockDuration">0:00</span>
+          </div>
+        </div>
+        <button class="ftp-dock-vol" id="ftpDockVol" onclick="ftp.audioMute()" aria-label="Mute">
+          <i class="fas fa-volume-up" id="ftpDockVolIcon"></i>
+        </button>
+        <select class="ftp-dock-speed" id="ftpDockSpeed" aria-label="Playback speed" onchange="ftp.audioSetSpeed(this.value)">
+          <option value="0.75">0.75x</option>
+          <option value="1" selected>1x</option>
+          <option value="1.25">1.25x</option>
+          <option value="1.5">1.5x</option>
+          <option value="1.75">1.75x</option>
+          <option value="2">2x</option>
+        </select>
+      </div>
+      <div class="ftp-dock-empty" id="ftpDockEmpty" data-shell-part="audio.empty_state">
+        <i class="fas fa-clock" style="margin-right:.5rem"></i> Audio coming soon
+      </div>
+    </div>
+    <!-- FTP_SHELL_ZONE:AUDIO_PLAYER END -->
+
+    <!-- Optional video slot — collapses automatically when no ready video -->
+    <!-- FTP_SHELL_ZONE:VIDEO_SLOT START role=optional_video -->
+    <div class="ftp-video-slot" id="ftpVideoSlot"
+         data-shell-zone="video_slot" data-shell-role="optional_video"
+         data-json-source="video" data-output-slot="video.primary" data-rail-code="10N">
+      <div class="ftp-video-embed" id="ftpVideoEmbed" data-shell-part="video.embed"><!-- rendered by renderVideo() --></div>
+    </div>
+    <!-- FTP_SHELL_ZONE:VIDEO_SLOT END -->
+
+    <!-- 7. Clear divider: header/media finished — article starts here -->
+    <div class="ftp-header-divider" id="ftpHeaderDivider" data-shell-zone="page_header" data-shell-role="header_article_divider" aria-hidden="true"></div>
+
+  </header>
+  <!-- FTP_SHELL_ZONE:PAGE_HEADER END -->
+
+<!-- FTP_CONTENT_SLOT:START builder: insert shell-data JSON + article body below -->
+<!-- FTP_SHELL_ZONE:JSON_PAYLOAD START role=canonical_page_payload source=inline -->
+<script id="shell-data" type="application/json"
+        data-shell-zone="json_payload" data-shell-role="canonical_page_payload" data-output-contract="true">
+%%SHELL_DATA_JSON%%
+</script>
+<!-- FTP_SHELL_ZONE:JSON_PAYLOAD END -->
+
+  <!-- FTP_SHELL_ZONE:ARTICLE_CONTENT START role=reader_body -->
+  <article class="ftp-article" id="pageContent"
+           data-shell-zone="article_content" data-shell-role="reader_body"
+           data-json-source="reader_layers,page" data-output-slot="article.body" data-rail-code="9R">
+
+    <div class="ftp-shell-boundary" data-shell-boundary="content-start" aria-hidden="true"><strong>ARTICLE BODY</strong></div>
+
+%%READER_LAYER_HIGHSCHOOL%%
+
+%%READER_LAYER_COLLEGE%%
+
+%%READER_LAYER_PHD%%
+
+  </article>
+  <!-- FTP_SHELL_ZONE:ARTICLE_CONTENT END -->
+<!-- FTP_CONTENT_SLOT:END shell bottom begins below -->
+
+</div><!-- /ftp-page-wrap -->
+
+<!-- FTP_SHELL_GROUP:MIDDLE END -->
+
+<!-- ╔══════════════════════════════════════════════════════════════════════╗
+     ║  FTP SHELL — GROUP: BOTTOM                                           ║
+     ║  mini player · prev/home/next · final audit · compact references ·   ║
+     ║  bottom equation · 15 + 15 = 100 · settings                          ║
+     ║  RULE: no bulky repeated lists of claims/proofs/MTL here.            ║
+     ╚══════════════════════════════════════════════════════════════════════╝ -->
+<!-- FTP_SHELL_GROUP:BOTTOM START -->
+
+<!-- FTP_SHELL_ZONE:AUDIO_MINI_PLAYER START role=sticky_audio_overlay -->
+<div class="ftp-dock-mini" id="ftpDockMini" aria-hidden="true"
+     data-shell-zone="audio_mini_player" data-shell-role="sticky_audio_overlay"
+     data-json-source="audio" data-output-slot="audio_player.mini" data-rail-code="10N">
+  <button class="ftp-mini-play" id="ftpMiniPlay" type="button" onclick="ftp.audioToggle()" aria-label="Play or pause audio">
+    <i class="fas fa-play" id="ftpMiniIcon"></i>
+  </button>
+  <div class="ftp-mini-label" id="ftpMiniLabel">Audio</div>
+</div>
+<!-- FTP_SHELL_ZONE:AUDIO_MINI_PLAYER END -->
+
+<div class="ftp-bottom-wrap">
+
+  <!-- FTP_SHELL_ZONE:FOOTER_NAV START role=prev_next_series_nav -->
+  <nav class="ftp-light-nav" id="ftpLightNav"
+       data-shell-zone="footer_nav" data-shell-role="prev_next_series_nav"
+       data-json-source="navigation" data-output-slot="nav.prev_next" data-rail-code="10N">
+    <a href="#" id="ftpPrevLink" class="disabled"
+       data-shell-role="prev_link" data-json-source="navigation.prev" data-output-slot="nav.prev">
+      <i class="fas fa-arrow-left"></i> <span id="ftpPrevTitle">Previous</span>
+    </a>
+    <div class="ftp-nav-center">
+      <a href="/consciousness/" class="series-home" id="ftpSeriesHome"
+         data-shell-role="series_home_link" data-json-source="navigation.series_home" data-output-slot="nav.series_home">Consciousness Series Home</a>
+      <a href="https://faiththruphysics.com" class="ftp-site-home" id="ftpSiteHome"
+         data-shell-role="site_home_link" data-json-source="navigation.site_home" data-output-slot="nav.site_home">faiththruphysics.com</a>
+    </div>
+    <a href="#" id="ftpNextLink" class="disabled"
+       data-shell-role="next_link" data-json-source="navigation.next" data-output-slot="nav.next">
+      <span id="ftpNextTitle">Next</span> <i class="fas fa-arrow-right"></i>
+    </a>
+  </nav>
+  <!-- FTP_SHELL_ZONE:FOOTER_NAV END -->
+
+  <!-- FTP_SHELL_ZONE:FINAL_AUDIT START role=epistemic_audit -->
+  <section class="ftp-audit" id="ftpAudit"
+           data-shell-zone="final_audit" data-shell-role="epistemic_audit"
+           data-json-source="audit" data-output-slot="audit.final" data-rail-code="7A">
+    <div class="ftp-audit-box">
+      <div class="ftp-audit-head">Final Audit</div>
+      <p class="ftp-audit-intro">Every page ends with the same three-part check: what we got right, what we overstated, and what we got wrong.</p>
+      <div class="ftp-audit-covenant">
+        <b>Epistemic covenant:</b> we present these claims as openly, fairly, and truthfully as we can. The evidence can be checked, the mechanisms can be challenged, the proof burden is named. Where the work moves from how the science behaves to why it means something, the choice is stated. We think the pattern is worth believing, but we will not hide where faith begins.
+      </div>
+      <div class="ftp-audit-grid">
+        <div class="ftp-audit-col ftp-ac-right" data-shell-part="audit.right" data-json-source="audit.right">
+          <h4>What We Got Right</h4>
+          <ul id="ftpAuditRight" data-output-slot="audit.right"><!-- rendered --></ul>
+        </div>
+        <div class="ftp-audit-col ftp-ac-over" data-shell-part="audit.overstated" data-json-source="audit.overstated">
+          <h4>What We Overstated</h4>
+          <ul id="ftpAuditOver" data-output-slot="audit.overstated"><!-- rendered --></ul>
+        </div>
+        <div class="ftp-audit-col ftp-ac-wrong" data-shell-part="audit.wrong" data-json-source="audit.wrong">
+          <h4>What We Got Wrong</h4>
+          <ul id="ftpAuditWrong" data-output-slot="audit.wrong"><!-- rendered --></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- FTP_SHELL_ZONE:FINAL_AUDIT END -->
+
+  <div class="ftp-gold-divider" aria-hidden="true"><div class="ftp-gold-divider-line"></div></div>
+
+  <!-- FTP_SHELL_ZONE:REFERENCE_BLOCKS START role=compact_reference_blocks -->
+  <!-- Compact reference blocks only. Bulky claim/proof/MTL lists live in the
+       topbar panel — never repeated down here. Formal-paper block renders
+       only when formalPaper.status is ready. -->
+  <section class="ftp-reference-blocks" id="ftpReferenceBlocks"
+           data-shell-zone="reference_blocks" data-shell-role="compact_reference_blocks"
+           data-json-source="formalPaper,navigation" data-output-slot="references" data-rail-code="17F">
+
+    <div class="ftp-ref-block" id="ftpRefBlockFormal" style="display:none"
+         data-shell-role="formal_paper_block" data-json-source="formalPaper" data-rail-code="17F">
+      <div class="rb-kicker"><span class="rb-dot"></span>Formal Paper</div>
+      <div class="ftp-ref-links">
+        <a href="#" id="ftpRefFormalLink" target="_blank" rel="noopener"><i class="fas fa-file-lines"></i><span id="ftpRefFormalTitle">Formal Paper</span><small id="ftpRefFormalType"></small></a>
+      </div>
+    </div>
+
+    <div class="ftp-ref-block" data-shell-role="proof_research_links">
+      <div class="rb-kicker"><span class="rb-dot"></span>Proof &amp; Research</div>
+      <div class="ftp-ref-links">
+        <a href="/equation/"><i class="fas fa-square-root-alt"></i>Master Equation<small>10 vars</small></a>
+        <a href="/isomorphism/"><i class="fas fa-exchange-alt"></i>Isomorphisms<small>38 maps</small></a>
+        <a href="/proof-explorer/"><i class="fas fa-project-diagram"></i>Proof Explorer<small>grades</small></a>
+        <a href="/lean4/"><i class="fas fa-code"></i>Lean 4 Proofs<small>267 thms</small></a>
+      </div>
+    </div>
+
+    <div class="ftp-ref-block" data-shell-role="reference_media_links">
+      <div class="rb-kicker"><span class="rb-dot"></span>Reference &amp; Media</div>
+      <div class="ftp-ref-links">
+        <a href="/glossary/"><i class="fas fa-book"></i>Glossary<small>300+ terms</small></a>
+        <a href="/media/"><i class="fas fa-images"></i>Media Gallery<small>visuals</small></a>
+        <a href="/audio/"><i class="fas fa-headphones"></i>Audio Library<small>TTS</small></a>
+        <a href="/subdomains/"><i class="fas fa-sitemap"></i>Paper Grader<small>NLP</small></a>
+      </div>
+    </div>
+
+    <div class="ftp-ref-block" data-shell-role="scripture_study_links">
+      <div class="rb-kicker"><span class="rb-dot"></span>Scripture &amp; Study</div>
+      <div class="ftp-ref-links">
+        <a href="/bible-studies/genesis/"><i class="fas fa-bible"></i>Genesis<small>covenant</small></a>
+        <a href="/bible-studies/john/"><i class="fas fa-bible"></i>Gospel of John<small>Logos</small></a>
+        <a href="/bible-studies/romans/"><i class="fas fa-bible"></i>Romans<small>righteousness</small></a>
+        <a href="/bible-studies/"><i class="fas fa-arrow-right"></i>All Studies<small>index</small></a>
+      </div>
+    </div>
+
+  </section>
+  <!-- FTP_SHELL_ZONE:REFERENCE_BLOCKS END -->
+
+  <!-- FTP_SHELL_ZONE:SITE_FOOTER START role=site_signature -->
+  <div class="ftp-bottom" data-shell-zone="site_footer" data-shell-role="site_signature">
+    <div class="ftp-bottom-equation" id="ftpBottomEquation"
+         data-shell-role="bottom_equation" data-json-source="equations.master" data-output-slot="footer.equation" data-rail-code="13E">&chi; = f(G, M, E, S, T, K, R, Q, F, C)</div>
+    <p class="ftp-bottom-copy">faiththruphysics.com &middot; Consciousness Series</p>
+    <p class="ftp-bottom-copy" style="font-size:.56rem">(c) 2024&ndash;2026 Faith Through Physics</p>
+    <p class="ftp-bottom-vow">"The truth will defend itself. Your job is to say it clearly."</p>
+  </div>
+  <!-- FTP_SHELL_ZONE:SITE_FOOTER END -->
+
+</div><!-- /ftp-bottom-wrap -->
+
+<!-- FTP_SHELL_ZONE:CLOSING_MARK START role=site_closing_mark -->
+<div class="ftp-closing-mark" id="ftpClosingMark"
+     data-shell-zone="closing_mark" data-shell-role="site_closing_mark" data-rail-code="0M">
+  <div class="ftp-door-num">15 + 15 = 100</div>
+  <div class="ftp-door-sub">Our inputs don't match our outputs. That's the point.</div>
+  <span class="ftp-door-mark"></span>
+</div>
+<!-- FTP_SHELL_ZONE:CLOSING_MARK END -->
+
+<!-- FTP_SHELL_ZONE:SETTINGS START role=local_reader_preferences -->
+<!-- Local preferences only (localStorage). Presentation state, never content.
+     The topbar panel never opens itself on page load. -->
+<button class="ftp-settings-btn" id="ftpSettingsBtn" title="Reader settings"
+        data-shell-zone="settings" data-shell-role="settings_control"
+        data-json-source="settings" data-output-slot="settings.control" data-rail-code="18U"
+        onclick="ftp.toggleSettings()">
+  <i class="fas fa-gear"></i>
+</button>
+<div class="ftp-settings-panel" id="ftpSettingsPanel"
+     data-shell-zone="settings_panel" data-shell-role="local_reader_preferences"
+     data-json-source="settings" data-output-slot="settings.panel" data-rail-code="18U">
+  <h4>Reader Settings</h4>
+  <div class="ftp-setting-row">
+    <label for="ftpSetReaderLayer">Default reading level</label>
+    <select id="ftpSetReaderLayer" onchange="ftp.saveSetting('defaultReaderLayer', this.value)">
+      <option value="highschool">High School</option>
+      <option value="college" selected>College</option>
+      <option value="phd">PhD</option>
+    </select>
+  </div>
+  <div class="ftp-setting-row">
+    <label for="ftpSetMtlDefault">Math translation blocks</label>
+    <select id="ftpSetMtlDefault" onchange="ftp.saveSetting('mtlDefault', this.value)">
+      <option value="closed" selected>Closed</option>
+      <option value="open">Open</option>
+    </select>
+  </div>
+  <div class="ftp-setting-row">
+    <label for="ftpSetAudioSpeed">Audio speed</label>
+    <select id="ftpSetAudioSpeed" onchange="ftp.saveSetting('audioSpeed', this.value)">
+      <option value="0.75">0.75x</option>
+      <option value="1" selected>1x</option>
+      <option value="1.25">1.25x</option>
+      <option value="1.5">1.5x</option>
+      <option value="2">2x</option>
+    </select>
+  </div>
+  <div class="ftp-setting-row">
+    <label for="ftpSetCompact">Compact mode</label>
+    <select id="ftpSetCompact" onchange="ftp.saveSetting('compactMode', this.value === 'true')">
+      <option value="false" selected>Off</option>
+      <option value="true">On</option>
+    </select>
+  </div>
+  <div class="ftp-setting-row">
+    <label for="ftpSetMotion">Reduce motion</label>
+    <select id="ftpSetMotion" onchange="ftp.saveSetting('reduceMotion', this.value === 'true')">
+      <option value="false" selected>Off</option>
+      <option value="true">On</option>
+    </select>
+  </div>
+  <div class="ftp-setting-note">Stored in this browser only (localStorage). No account needed. These control presentation, never page content.</div>
+</div>
+<!-- FTP_SHELL_ZONE:SETTINGS END -->
+
+<!-- FTP_SHELL_GROUP:BOTTOM END -->
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     FTP SHELL ENGINE v3.0.0
+     Reads ONLY <script id="shell-data">. Renders by data-json-source /
+     data-output-slot. Hides any control whose payload is missing.
+     No panel auto-open on load. No per-article hand edits.
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<script>
+(function() {
+  'use strict';
+
+  var data = null;
+  var player = new Audio();
+  player.preload = 'metadata';
+  var activeAudioId = null;
+  var audioMuted = false;
+  var settings = {};
+
+  /* ── utilities ─────────────────────────────────────────────────────────── */
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+  function fmtTime(s) {
+    if (!s || isNaN(s)) return '0:00';
+    var m = Math.floor(s / 60), sec = Math.floor(s % 60);
+    return m + ':' + (sec < 10 ? '0' : '') + sec;
+  }
+  function statusClass(st) {
+    st = (st || 'draft').toLowerCase();
+    if (st.indexOf('lean') >= 0 || st === 'verified') return 'verified';
+    if (st.indexOf('mapped') >= 0) return 'mapped';
+    return 'draft';
+  }
+
+  function loadData() {
+    var el = $('shell-data');
+    if (!el) { console.warn('[ftp-shell] No #shell-data block found'); return; }
+    try { data = JSON.parse(el.textContent); }
+    catch (e) { console.error('[ftp-shell] Invalid JSON in #shell-data:', e); }
+  }
+
+  /* ── settings (localStorage only; presentation, never content) ─────────── */
+  function loadSettings() {
+    var defaults = (data && data.settings) || {};
+    settings = {
+      defaultReaderLayer: defaults.defaultReaderLayer || 'college',
+      mtlDefault: defaults.mtlDefault || 'closed',
+      claimsDefault: defaults.claimsDefault || 'closed',
+      audioSpeed: defaults.audioSpeed || '1',
+      compactMode: !!defaults.compactMode,
+      reduceMotion: !!defaults.reduceMotion
+    };
+    try {
+      var saved = JSON.parse(localStorage.getItem('ftp-settings') || '{}');
+      Object.keys(saved).forEach(function(k) { settings[k] = saved[k]; });
+    } catch (_) {}
+  }
+  function saveSetting(key, value) {
+    settings[key] = value;
+    try { localStorage.setItem('ftp-settings', JSON.stringify(settings)); } catch (_) {}
+    applySettings();
+  }
+  function applySettings() {
+    document.body.classList.toggle('ftp-compact', !!settings.compactMode);
+    document.body.classList.toggle('ftp-reduce-motion', !!settings.reduceMotion);
+    var spd = parseFloat(settings.audioSpeed) || 1;
+    player.playbackRate = spd;
+    var dockSel = $('ftpDockSpeed'); if (dockSel) dockSel.value = String(settings.audioSpeed);
+    var setSel = $('ftpSetAudioSpeed'); if (setSel) setSel.value = String(settings.audioSpeed);
+    if (settings.mtlDefault === 'open') {
+      document.querySelectorAll('.ftp-mtl-item').forEach(function(it) { it.classList.add('open'); });
+    }
+  }
+  function toggleSettings() { $('ftpSettingsPanel').classList.toggle('open'); }
+
+  /* ── TOP: domains, chi badge, reading levels ───────────────────────────── */
+  function renderDomains() {
+    var box = $('ftpDomains');
+    if (!box || !data.domains || !data.domains.length) { if (box) box.style.display = 'none'; return; }
+    box.innerHTML = data.domains.slice(0, 4).map(function(d) {
+      return '<button class="ftp-domain-pill" data-domain="' + esc(d.key || (d.name || '').toLowerCase()) + '">' +
+        '<span class="ddot"' + (d.color ? ' style="background:' + esc(d.color) + '"' : '') + '></span>' +
+        '<span>' + esc(d.name) + '</span></button>';
+    }).join('');
+  }
+  function renderChiBadge() {
+    var chi = data.verification && data.verification.chi;
+    if (!chi) return; // stays hidden — no dead pills
+    var badge = $('ftpChiBadge'), val = $('ftpChiValue');
+    badge.style.display = '';
+    val.textContent = 'χ ' + (typeof chi === 'object' ? (chi.normalized || '—') : chi);
+  }
+  function markPendingLevels() {
+    var layers = (data && data.reader_layers) || {};
+    document.querySelectorAll('.ftp-level').forEach(function(btn) {
+      var l = layers[btn.dataset.level];
+      var st = l && l.status ? l.status : 'pending';
+      btn.dataset.shellStatus = st;
+      if (st === 'pending') btn.title = 'This reading layer is still being generated';
+    });
+  }
+  function applyReadingLevel(level) {
+    document.body.setAttribute('data-reading-level', level);
+    document.querySelectorAll('.ftp-level').forEach(function(b) {
+      b.classList.toggle('active', b.dataset.level === level);
+    });
+  }
+  function initReadingLevels() {
+    document.querySelectorAll('.ftp-level').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        applyReadingLevel(btn.dataset.level);
+        saveSetting('defaultReaderLayer', btn.dataset.level);
+        var sel = $('ftpSetReaderLayer'); if (sel) sel.value = btn.dataset.level;
+      });
+    });
+    applyReadingLevel(settings.defaultReaderLayer || 'college');
+    var sel = $('ftpSetReaderLayer'); if (sel) sel.value = settings.defaultReaderLayer || 'college';
+  }
+
+  /* ── MIDDLE: header zone ───────────────────────────────────────────────── */
+  function renderBreadcrumbs() {
+    var box = $('ftpBreadcrumbs');
+    var crumbs = data.breadcrumbs || [];
+    if (!box || !crumbs.length) { if (box) box.style.display = 'none'; return; }
+    box.innerHTML = crumbs.map(function(c, i) {
+      var sep = i ? '<span class="bc-sep">/</span>' : '';
+      if (c.url) return sep + '<a class="ftp-breadcrumb" href="' + esc(c.url) + '">' + esc(c.label) + '</a>';
+      return sep + '<span class="ftp-breadcrumb current">' + esc(c.label) + '</span>';
+    }).join('');
+  }
+  function renderDomainBalance() {
+    var row = $('ftpDomainBalanceRow');
+    if (!row) return;
+    var pills = (data.domains || []).map(function(d) {
+      return '<span class="ftp-pill" data-rail-code="1T"><span class="pdot" style="background:' + esc(d.color || 'var(--ftp-gold)') + '"></span>' + esc(d.name) + '</span>';
+    }).join('');
+    var s = data.stats || {};
+    var stats = '<div class="ftp-domain-balance-stats">' +
+      '<span><b>' + (s.claims != null ? s.claims : (data.claims || []).length) + '</b> claims</span>' +
+      '<span><b>' + (s.proofs != null ? s.proofs : (data.proofs || []).length) + '</b> proofs</span>' +
+      '<span><b>' + (s.mtl != null ? s.mtl : (data.mtl || []).length) + '</b> mtl</span></div>';
+    row.innerHTML = pills + stats;
+  }
+  function renderHeaderText() {
+    var p = data.page || {};
+    $('ftpArticleTitle').textContent = p.title || '';
+    var sub = $('ftpArticleSubtitle');
+    if (p.subtitle) sub.textContent = p.subtitle; else sub.style.display = 'none';
+    var by = $('ftpArticleByline');
+    if (p.byline) by.textContent = p.byline; else by.style.display = 'none';
+  }
+  function renderHeaderPills() {
+    var box = $('ftpHeaderPills');
+    if (!box) return;
+    var html = '';
+    (data.domains || []).forEach(function(d) {
+      html += '<span class="ftp-pill" data-rail-code="1T"><span class="pdot" style="background:' + esc(d.color || 'var(--ftp-gold)') + '"></span>' + esc(d.name) + '</span>';
+    });
+    var st = data.page && data.page.status;
+    if (st) html += '<span class="ftp-pill ' + (st === 'ready' ? 'status-ready' : 'status-staging') + '" data-rail-code="1T"><i class="fas fa-shield-alt" style="font-size:.5rem"></i>' + esc(st.replace(/_/g, ' ')) + '</span>';
+    var s = data.stats || {};
+    if (s.anchoredClaims != null) html += '<span class="ftp-pill gold" data-rail-code="3C">' + s.anchoredClaims + '/' + (s.claims || '') + ' claims anchored</span>';
+    var ready = (data.audio || []).filter(function(a) { return a.status === 'ready' && a.url; });
+    if (ready.length) html += '<span class="ftp-pill" data-rail-code="10N"><i class="fas fa-headphones" style="font-size:.5rem"></i>' + ready.length + ' audio</span>';
+    box.innerHTML = html;
+    var cc = $('ftpHeaderClaimCount'); if (cc) cc.textContent = (data.claims || []).length;
+    var pc = $('ftpHeaderProofCount'); if (pc) pc.textContent = (data.proofs || []).length;
+    var mc = $('ftpHeaderMtlCount'); if (mc) mc.textContent = (data.mtl || []).length;
+  }
+  function renderFormalPaper() {
+    var fp = data.formalPaper;
+    if (!fp || fp.status !== 'ready' || !fp.url) return; // hidden by default
+    var pill = $('ftpFormalPaperPill');
+    pill.style.display = '';
+    pill.href = fp.url;
+    $('ftpFormalPaperLabel').textContent = fp.label || 'Formal Paper';
+    var blk = $('ftpRefBlockFormal');
+    blk.style.display = '';
+    $('ftpRefFormalLink').href = fp.url;
+    $('ftpRefFormalTitle').textContent = fp.title || fp.label || 'Formal Paper';
+    $('ftpRefFormalType').textContent = fp.type || '';
+  }
+
+  /* ── MIDDLE: audio dock ────────────────────────────────────────────────── */
+  function readyAudio() {
+    return (data.audio || []).filter(function(a) { return a.status === 'ready' && a.url; });
+  }
+  function renderAudio() {
+    var dock = $('ftpAudioDock'), pills = $('ftpMusicSource');
+    var ready = readyAudio();
+    if (!ready.length) { dock.classList.add('no-audio'); return; }
+    pills.innerHTML = ready.map(function(a, i) {
+      return '<button class="ftp-dock-pill' + (i === 0 ? ' active' : '') + '" data-audio-id="' + esc(a.id) + '">' +
+        '<span class="pill-dot"></span>' + esc(a.label || a.id) + '</button>';
+    }).join('');
+    pills.querySelectorAll('.ftp-dock-pill').forEach(function(btn) {
+      btn.addEventListener('click', function() { selectAudio(btn.dataset.audioId); });
+    });
+    selectAudio(ready[0].id, true);
+    bindAudioEvents();
+  }
+  function selectAudio(id, silent) {
+    var a = readyAudio().filter(function(x) { return x.id === id; })[0];
+    if (!a) return;
+    var wasPlaying = !player.paused;
+    activeAudioId = id;
+    player.src = a.url;
+    document.querySelectorAll('.ftp-dock-pill').forEach(function(b) {
+      b.classList.toggle('active', b.dataset.audioId === id);
+    });
+    $('ftpMiniLabel').textContent = a.label || 'Audio';
+    if (wasPlaying && !silent) player.play().catch(function() {});
+    syncPlayIcons();
+  }
+  function bindAudioEvents() {
+    player.addEventListener('loadedmetadata', function() {
+      $('ftpDockDuration').textContent = fmtTime(player.duration);
+    });
+    player.addEventListener('timeupdate', function() {
+      $('ftpDockCurrent').textContent = fmtTime(player.currentTime);
+      if (player.duration) $('ftpDockFill').style.width = (player.currentTime / player.duration * 100) + '%';
+    });
+    player.addEventListener('play', syncPlayIcons);
+    player.addEventListener('pause', syncPlayIcons);
+    player.addEventListener('ended', syncPlayIcons);
+    // mini player appears once the dock scrolls out of view
+    window.addEventListener('scroll', function() {
+      var dock = $('ftpAudioDock');
+      var mini = $('ftpDockMini');
+      if (!dock || !readyAudio().length) return;
+      var r = dock.getBoundingClientRect();
+      mini.classList.toggle('visible', r.bottom < 0);
+    }, { passive: true });
+  }
+  function syncPlayIcons() {
+    var playing = !player.paused && !player.ended;
+    $('ftpDockPlayIcon').className = playing ? 'fas fa-pause' : 'fas fa-play';
+    $('ftpMiniIcon').className = playing ? 'fas fa-pause' : 'fas fa-play';
+  }
+  function audioToggle() {
+    if (!activeAudioId) return;
+    if (player.paused) player.play().catch(function() {}); else player.pause();
+  }
+  function audioSeek(ev) {
+    if (!player.duration) return;
+    var r = ev.currentTarget.getBoundingClientRect();
+    player.currentTime = ((ev.clientX - r.left) / r.width) * player.duration;
+  }
+  function audioMute() {
+    audioMuted = !audioMuted;
+    player.muted = audioMuted;
+    $('ftpDockVolIcon').className = audioMuted ? 'fas fa-volume-mute' : 'fas fa-volume-up';
+  }
+  function audioSetSpeed(v) { saveSetting('audioSpeed', v); player.playbackRate = parseFloat(v) || 1; }
+
+  /* ── MIDDLE: video slot (collapses when nothing ready) ─────────────────── */
+  function renderVideo() {
+    var vids = (data.video || []).filter(function(v) { return v.status === 'ready' && v.url; });
+    if (!vids.length) return; // slot stays collapsed — never an empty box
+    var v = vids[0];
+    $('ftpVideoSlot').classList.add('ready');
+    var embed = $('ftpVideoEmbed');
+    if (v.provider === 'youtube') {
+      embed.innerHTML = '<iframe src="' + esc(v.url) + '" allowfullscreen loading="lazy"></iframe>';
+    } else {
+      embed.innerHTML = '<video controls' + (v.poster ? ' poster="' + esc(v.poster) + '"' : '') + '><source src="' + esc(v.url) + '"></video>';
+    }
+  }
+
+  /* ── TOP: verification panel (never auto-opens) ────────────────────────── */
+  function togglePanel() {
+    $('ftpPanel').classList.toggle('open');
+    $('ftpPanelToggle').classList.toggle('open');
+  }
+  function switchTab(name) {
+    document.querySelectorAll('.ftp-panel-tab').forEach(function(t) {
+      t.classList.toggle('active', t.dataset.tab === name);
+    });
+    document.querySelectorAll('.ftp-panel-section').forEach(function(s) {
+      s.classList.toggle('active', s.id === 'tab-' + name);
+    });
+    // no pin persistence: the panel never reopens itself on the next load
+  }
+  function openPanelTab(name) {
+    if (!$('ftpPanel').classList.contains('open')) togglePanel();
+    switchTab(name);
+    $('ftpPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function renderVerificationTab() {
+    var grid = $('ftpVerifyGrid');
+    if (!grid) return;
+    var v = data.verification;
+    if (Array.isArray(v)) {
+      grid.innerHTML = v.map(function(card) {
+        var rows = (card.rows || []).map(function(r) {
+          return '<div class="ftp-vrow"><span class="ftp-vrow-label">' + esc(r[0]) + '</span><span class="ftp-vrow-value">' + esc(r[1]) + '</span></div>';
+        }).join('');
+        return '<div class="ftp-vcard" data-rail-code="1T"><div class="ftp-vcard-title"><i class="fas fa-check-circle"></i>' + esc(card.title) + '</div><div class="ftp-vcard-body">' + rows + '</div></div>';
+      }).join('');
+    } else {
+      grid.innerHTML = '<div class="ftp-empty-state">No verification block in this payload yet.</div>';
+    }
+    // toggle badge
+    var claims = data.claims || [];
+    var anchored = claims.filter(function(c) { return c.anchored; }).length;
+    var badge = $('ftpPanelBadge');
+    badge.textContent = anchored + ' of ' + claims.length + ' claims anchored';
+    badge.className = 'p-badge ' + (anchored === claims.length ? 'ok' : 'warn');
+  }
+
+  function renderClaimsTab() {
+    var box = $('ftpClaimsList');
+    if (!box) return;
+    var claims = data.claims || [];
+    if (!claims.length) { box.innerHTML = '<div class="ftp-empty-state">No claims in this payload yet.</div>'; return; }
+    box.innerHTML = claims.map(function(c) {
+      var anchorTag = c.anchored
+        ? ''
+        : '<span class="c-status unanchored">not anchored</span>';
+      return '<div class="ftp-claim-row" data-claim-jump="' + esc(c.id) + '" data-rail-code="3C">' +
+        '<span class="c-id">' + esc(c.id.replace(/^.*-C/, 'C')) + '</span>' +
+        '<span class="c-text">' + esc(c.sentence) + '</span>' +
+        anchorTag +
+        '<span class="c-status ' + statusClass(c.status) + '">' + esc((c.status || 'draft').replace(/_/g, ' ')) + '</span>' +
+        '</div>';
+    }).join('');
+    box.querySelectorAll('.ftp-claim-row').forEach(function(row) {
+      row.addEventListener('click', function() { scrollToClaim(row.dataset.claimJump); });
+    });
+  }
+
+  function proofsForClaim(claim) {
+    var ids = claim.proofIds || [];
+    return (data.proofs || []).filter(function(p) { return ids.indexOf(p.id) >= 0; });
+  }
+  function mtlForClaim(claim) {
+    return (data.mtl || []).filter(function(m) {
+      return (m.claimIds || []).indexOf(claim.id) >= 0 || (claim.mtlIds || []).indexOf(m.id) >= 0;
+    });
+  }
+
+  function renderProofsTab() {
+    var box = $('ftpProofList');
+    if (!box) return;
+    var proofs = data.proofs || [];
+    if (!proofs.length) { box.innerHTML = '<div class="ftp-empty-state">No proofs in this payload yet.</div>'; return; }
+    box.innerHTML = proofs.map(function(p) {
+      var claimBtns = (p.claimIds || []).map(function(cid) {
+        return '<button data-claim-jump="' + esc(cid) + '">' + esc(cid.replace(/^.*-C/, 'C')) + '</button>';
+      }).join('');
+      return '<div class="ftp-proof-card" data-rail-code="4P">' +
+        '<div class="p-id">' + esc(p.id) + '</div>' +
+        '<h4>' + esc(p.title) + '</h4>' +
+        '<span class="c-status ' + statusClass(p.status) + '">' + esc((p.status || 'draft')) + '</span>' +
+        '<p>' + esc(p.summary || '') + '</p>' +
+        (claimBtns ? '<div class="ftp-proof-claims">' + claimBtns + '</div>' : '') +
+        '</div>';
+    }).join('');
+    box.querySelectorAll('[data-claim-jump]').forEach(function(btn) {
+      btn.addEventListener('click', function() { scrollToClaim(btn.dataset.claimJump); });
+    });
+  }
+
+  function renderMtlTab() {
+    var box = $('ftpMtlList');
+    if (!box) return;
+    var mtl = data.mtl || [];
+    if (!mtl.length) { box.innerHTML = '<div class="ftp-empty-state">No MTL units in this payload yet.</div>'; return; }
+    box.innerHTML = mtl.map(function(m) {
+      var terms = (m.terms || []).map(function(t) {
+        return '<tr><td>' + esc(t.symbol) + '</td><td>' + esc(t.name) + '</td><td>' + esc(t.meaning) + '</td></tr>';
+      }).join('');
+      return '<div class="ftp-mtl-item" data-rail-code="5M">' +
+        '<div class="ftp-mtl-item-head"><div><span class="m-id">' + esc(m.id.replace(/^MTL-/, '')) + '</span><h4 style="display:inline">' + esc(m.title || m.id) + '</h4></div><i class="fas fa-chevron-down"></i></div>' +
+        '<div class="ftp-mtl-item-body">' +
+          '<div class="ftp-mtl-layer-label">Layer 1 — The Equation</div>' +
+          '<div class="ftp-mtl-eq">' + esc(m.equation || '') + '</div>' +
+          (m.wordEquation ? '<div class="ftp-mtl-layer-label">Layer 2 — Word Equation</div><div class="ftp-mtl-word">' + esc(m.wordEquation) + '</div>' : '') +
+          (m.plain ? '<div class="ftp-mtl-layer-label">Layer 3 — Plain English</div><div class="ftp-mtl-plain">' + esc(m.plain) + '</div>' : '') +
+          (m.structuralInsight ? '<div class="ftp-mtl-insight">' + esc(m.structuralInsight) + '</div>' : '') +
+          (m.influence ? '<div class="ftp-mtl-layer-label">What Each Dial Changes</div><div class="ftp-mtl-plain" style="font-size:.85rem">' + esc(m.influence) + '</div>' : '') +
+          (terms ? '<div class="ftp-mtl-layer-label">Symbol Ledger</div><table class="ftp-mtl-var-table"><thead><tr><th>Symbol</th><th>Name</th><th>Meaning</th></tr></thead><tbody>' + terms + '</tbody></table>' : '') +
+        '</div></div>';
+    }).join('');
+    box.querySelectorAll('.ftp-mtl-item-head').forEach(function(head) {
+      head.addEventListener('click', function() { head.parentElement.classList.toggle('open'); });
+    });
+  }
+
+  function renderMapTab() {
+    var box = $('ftpMindMapPanel');
+    if (!box) return;
+    var mm = data.mindmap;
+    var btn = $('ftpMindMapBtn');
+    if (!mm || mm.status !== 'ready' || !(mm.nodes || []).length) {
+      box.innerHTML = '<div class="ftp-empty-state">No mind map attached to this page yet.</div>';
+      if (btn) btn.style.display = 'none';
+      return;
+    }
+    if (btn) btn.style.display = '';
+    var nodes = mm.nodes.map(function(n) {
+      var type = n.id === 'ROOT' ? 'root' : (n.type || 'term');
+      return '<span class="ftp-map-node" data-type="' + esc(type) + '" title="' + esc(n.label) + '"' +
+        (n.type === 'claim' ? ' data-claim-jump="' + esc(n.id) + '"' : '') + '>' + esc(n.label) + '</span>';
+    }).join('');
+    var edges = (mm.edges || []).map(function(e) {
+      var short = function(id) { return id === 'ROOT' ? 'ROOT' : id.replace(/^CON-CHI-FIELD-ACTION-/, '').replace(/^MTL-CON-CHI-FIELD-ACTION-/, 'MTL-').replace(/^PROOF-CON-CHI-FIELD-ACTION-/, 'P-'); };
+      return '<tr><td>' + esc(short(e.from)) + '</td><td class="e-label">' + esc(e.label) + '</td><td>' + esc(short(e.to)) + '</td><td>' + esc(e.strength || '') + '</td></tr>';
+    }).join('');
+    box.innerHTML =
+      '<div class="ftp-map-legend">' +
+      '<span><span style="color:var(--ftp-gold)">●</span> root</span>' +
+      '<span><span style="color:var(--ftp-gold)">○</span> claims</span>' +
+      '<span><span style="color:var(--ftp-teal)">○</span> proofs</span>' +
+      '<span><span style="color:var(--ftp-blue)">○</span> mtl</span>' +
+      (mm.autoDerived ? '<span style="margin-left:auto">auto-derived from payload</span>' : '') +
+      '</div>' +
+      '<div class="ftp-map-grid">' + nodes + '</div>' +
+      '<div class="ftp-map-edges"><table>' + edges + '</table></div>';
+    box.querySelectorAll('[data-claim-jump]').forEach(function(n) {
+      n.addEventListener('click', function() { scrollToClaim(n.dataset.claimJump); });
+    });
+  }
+
+  function renderGradeTab() {
+    var box = $('ftpPaperGradePanel');
+    if (!box) return;
+    var g = data.paperGrade;
+    var btn = $('ftpPaperGradeBtn');
+    if (!g || g.status === 'missing') {
+      box.innerHTML = '<div class="ftp-empty-state">No rigor grade attached to this page yet.<br/>When paperGrade.status is ready, the standard, score, criteria, and report link render here — the topbar button appears automatically.</div>';
+      if (btn) btn.style.display = 'none';
+      return;
+    }
+    if (btn) btn.style.display = '';
+    var criteria = (g.criteria || []).map(function(c) {
+      return '<div class="ftp-vrow"><span class="ftp-vrow-label">' + esc(c.label) + '</span><span class="ftp-vrow-value">' + esc(c.score || '—') + '</span></div>';
+    }).join('');
+    box.innerHTML = '<div class="ftp-vgrid"><div class="ftp-vcard" data-rail-code="19G">' +
+      '<div class="ftp-vcard-title"><i class="fas fa-graduation-cap"></i>' + esc(g.label || 'Rigor Grade') + '</div>' +
+      '<div class="ftp-vcard-body">' +
+      (g.grade ? '<div class="ftp-vrow"><span class="ftp-vrow-label">Grade</span><span class="ftp-vrow-value">' + esc(g.grade) + '</span></div>' : '') +
+      (g.score ? '<div class="ftp-vrow"><span class="ftp-vrow-label">Score</span><span class="ftp-vrow-value">' + esc(g.score) + '</span></div>' : '') +
+      (g.standardTitle ? '<div class="ftp-vrow"><span class="ftp-vrow-label">Standard</span><span class="ftp-vrow-value">' + esc(g.standardTitle) + '</span></div>' : '') +
+      criteria +
+      (g.summary ? '<p style="margin-top:.6rem;font-size:.76rem;color:var(--ftp-text-dim)">' + esc(g.summary) + '</p>' : '') +
+      (g.reportUrl ? '<p style="margin-top:.5rem"><a href="' + esc(g.reportUrl) + '" style="color:var(--ftp-gold);font-size:.72rem">Full grade report →</a></p>' : '') +
+      '</div></div></div>';
+  }
+
+  /* ── claim drawers: click highlighted sentence → sticky drawer ─────────── */
+  function buildDrawerHTML(claim) {
+    var st = statusClass(claim.status);
+    var html = '<div class="cd-header">' +
+      '<span class="cd-id">' + esc(claim.id) + '</span>' +
+      '<span class="c-status ' + st + '">' + esc((claim.status || 'draft').replace(/_/g, ' ')) + '</span>' +
+      '</div>';
+    if (claim.formal) html += '<div class="cd-formal">' + esc(claim.formal) + '</div>';
+    if (claim.derivation && claim.derivation.length) {
+      html += '<h5>Derivation Chain</h5><div class="cd-derivation">' +
+        claim.derivation.map(function(d) { return '<span>' + esc(d) + '</span>'; }).join('') + '</div>';
+    }
+    var proofs = proofsForClaim(claim);
+    html += '<h5>Supporting Proof / Evidence</h5>';
+    if (proofs.length) {
+      html += proofs.map(function(p) {
+        return '<div class="cd-proof"><b>' + esc(p.title) + '</b> <span class="c-status ' + statusClass(p.status) + '">' + esc(p.status) + '</span><p>' + esc(p.summary || '') + '</p></div>';
+      }).join('');
+    } else {
+      html += '<div class="cd-none">No proof linked to this claim yet.</div>';
+    }
+    var mtl = mtlForClaim(claim);
+    html += '<h5>Math Translation</h5>';
+    if (mtl.length) {
+      html += mtl.map(function(m) {
+        return '<div class="cd-mtl">' + esc(m.equation || m.wordEquation || m.id) + (m.plain ? '<br/><span style="color:var(--ftp-text-dim)">' + esc(m.plain) + '</span>' : '') + '</div>';
+      }).join('');
+    } else {
+      html += '<div class="cd-none">No MTL unit linked to this claim yet — see the Math Translation tab.</div>';
+    }
+    if (claim.killCondition) {
+      html += '<h5>Kill Condition</h5><div class="cd-kill"><strong>Kill —</strong> ' + esc(claim.killCondition) + '</div>';
+    }
+    return html;
+  }
+  function toggleClaimDrawer(span) {
+    var id = span.dataset.claim;
+    var claim = (data.claims || []).filter(function(c) { return c.id === id; })[0];
+    if (!claim) return;
+    var next = span.nextElementSibling;
+    if (next && next.classList.contains('ftp-claim-drawer')) {
+      next.classList.toggle('open');
+      span.classList.toggle('open', next.classList.contains('open'));
+      return;
+    }
+    var drawer = document.createElement('div');
+    drawer.className = 'ftp-claim-drawer open';
+    drawer.setAttribute('data-shell-role', 'claim_drawer');
+    drawer.setAttribute('data-json-source', 'claims,proofs,mtl');
+    drawer.setAttribute('data-rail-code', '3C');
+    drawer.innerHTML = buildDrawerHTML(claim);
+    span.insertAdjacentElement('afterend', drawer);
+    span.classList.add('open');
+  }
+  function initClaimAnchors() {
+    document.addEventListener('click', function(ev) {
+      var span = ev.target.closest('.ftp-claim-sentence');
+      if (span) toggleClaimDrawer(span);
+    });
+    document.addEventListener('keydown', function(ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        var span = ev.target.closest && ev.target.closest('.ftp-claim-sentence');
+        if (span) { ev.preventDefault(); toggleClaimDrawer(span); }
+      }
+    });
+  }
+  function scrollToClaim(id) {
+    var span = document.querySelector('.ftp-claim-sentence[data-claim="' + CSS.escape(id) + '"]');
+    if (!span) {
+      // claim not anchored in this layer — open its drawer data via the claims tab instead
+      openPanelTab('claims');
+      return;
+    }
+    if ($('ftpPanel').classList.contains('open')) togglePanel();
+    span.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    span.style.backgroundColor = 'rgba(212,175,55,.25)';
+    setTimeout(function() { span.style.backgroundColor = ''; }, 900);
+    var next = span.nextElementSibling;
+    if (!(next && next.classList.contains('ftp-claim-drawer') && next.classList.contains('open'))) {
+      toggleClaimDrawer(span);
+    }
+  }
+
+  /* ── search overlay ────────────────────────────────────────────────────── */
+  function openSearch() {
+    $('ftpSearchOverlay').classList.add('open');
+    setTimeout(function() { $('ftpSearchInput').focus(); }, 30);
+    runSearch($('ftpSearchInput').value);
+  }
+  function closeSearch() { $('ftpSearchOverlay').classList.remove('open'); }
+  function runSearch(q) {
+    var box = $('ftpSearchResults');
+    q = (q || '').trim().toLowerCase();
+    if (!q) { box.innerHTML = '<div class="ftp-empty-state" style="border:0">Type to search this page&rsquo;s claims, proofs, equations, and definitions.</div>'; return; }
+    var results = [];
+    (data.claims || []).forEach(function(c) {
+      if ((c.sentence + ' ' + (c.formal || '')).toLowerCase().indexOf(q) >= 0)
+        results.push({ type: 'claim', text: c.sentence, claim: c.id });
+    });
+    (data.proofs || []).forEach(function(p) {
+      if ((p.title + ' ' + (p.summary || '')).toLowerCase().indexOf(q) >= 0)
+        results.push({ type: 'proof', text: p.title, claim: (p.claimIds || [])[0] });
+    });
+    (data.mtl || []).forEach(function(m) {
+      if ((m.title + ' ' + (m.equation || '') + ' ' + (m.plain || '')).toLowerCase().indexOf(q) >= 0)
+        results.push({ type: 'mtl', text: (m.title || m.id), mtl: m.id });
+    });
+    (data.terms || []).forEach(function(t) {
+      var hay = (t.label + ' ' + ((t.front || {}).summary || '') + ' ' + ((t.back || {}).summary || '')).toLowerCase();
+      if (hay.indexOf(q) >= 0) results.push({ type: 'definition', text: t.label, term: t.id });
+    });
+    if (!results.length) { box.innerHTML = '<div class="ftp-empty-state" style="border:0">No matches on this page.</div>'; return; }
+    box.innerHTML = results.slice(0, 20).map(function(r, i) {
+      return '<div class="ftp-search-result" data-idx="' + i + '"><span class="r-type">' + r.type + '</span><span class="r-text">' + esc(r.text) + '</span></div>';
+    }).join('');
+    box.querySelectorAll('.ftp-search-result').forEach(function(el) {
+      el.addEventListener('click', function() {
+        var r = results[+el.dataset.idx];
+        closeSearch();
+        if (r.claim) scrollToClaim(r.claim);
+        else if (r.mtl) { openPanelTab('mtl'); }
+      });
+    });
+  }
+  function initSearchKeys() {
+    document.addEventListener('keydown', function(ev) {
+      if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k') { ev.preventDefault(); openSearch(); }
+      if (ev.key === 'Escape') closeSearch();
+    });
+  }
+
+  /* ── BOTTOM: audit + nav ───────────────────────────────────────────────── */
+  function renderAudit() {
+    var a = data.audit || {};
+    var fill = function(id, items) {
+      var el = $(id);
+      if (!el) return;
+      if (!items || !items.length) { el.innerHTML = '<li>None recorded for this page.</li>'; return; }
+      el.innerHTML = items.map(function(t) { return '<li>' + esc(t) + '</li>'; }).join('');
+    };
+    fill('ftpAuditRight', a.right);
+    fill('ftpAuditOver', a.overstated);
+    fill('ftpAuditWrong', a.wrong);
+  }
+  function renderNav() {
+    var nav = data.navigation || {};
+    var setLink = function(linkId, titleId, target, fallback) {
+      var link = $(linkId), title = $(titleId);
+      if (!link) return;
+      if (target && target.url) {
+        link.href = target.url;
+        link.classList.remove('disabled');
+        if (title) title.textContent = target.title || fallback;
+      } else {
+        link.classList.add('disabled');
+        if (title) title.textContent = fallback;
+      }
+    };
+    setLink('ftpPrevLink', 'ftpPrevTitle', nav.prev, 'Series Start');
+    setLink('ftpNextLink', 'ftpNextTitle', nav.next, 'Next In Series');
+    if (nav.series_home) $('ftpSeriesHome').href = nav.series_home;
+    if (nav.series_label) $('ftpSeriesHome').textContent = nav.series_label;
+    if (nav.site_home) $('ftpSiteHome').href = nav.site_home;
+  }
+
+  /* ── boot ──────────────────────────────────────────────────────────────── */
+  function init() {
+    loadData();
+    if (!data) return;
+    loadSettings();
+    renderDomains();
+    renderChiBadge();
+    markPendingLevels();
+    renderBreadcrumbs();
+    renderDomainBalance();
+    renderHeaderText();
+    renderHeaderPills();
+    renderFormalPaper();
+    renderAudio();
+    renderVideo();
+    renderVerificationTab();
+    renderClaimsTab();
+    renderProofsTab();
+    renderMtlTab();
+    renderMapTab();
+    renderGradeTab();
+    renderAudit();
+    renderNav();
+    initClaimAnchors();
+    initSearchKeys();
+    initReadingLevels();   // applies settings.defaultReaderLayer
+    applySettings();       // speed / compact / motion / mtl default
+    // deliberately NOT restoring any open-panel state (contract: settings rule)
+  }
+
+  window.ftp = {
+    togglePanel: togglePanel,
+    switchTab: switchTab,
+    openPanelTab: openPanelTab,
+    scrollToClaim: scrollToClaim,
+    openSearch: openSearch,
+    closeSearch: closeSearch,
+    runSearch: runSearch,
+    audioToggle: audioToggle,
+    audioSeek: audioSeek,
+    audioMute: audioMute,
+    audioSetSpeed: audioSetSpeed,
+    toggleSettings: toggleSettings,
+    saveSetting: saveSetting
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+
+</body>
+</html>

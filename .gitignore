@@ -11,3 +11,36 @@ __pycache__/
 # OS junk
 .DS_Store
 Thumbs.db
+
+# Local hub files and provider settings
+/Backside/*.local
+/OAI/Inbox/**
+/DP/Inbox/**
+/OAI/Outbox/**
+/DP/Outbox/**
+!/*/Inbox/Priority/
+!/*/Inbox/Series/
+!/*/Inbox/Grouping/
+!/*/Inbox/*/.gitkeep
+!/*/Outbox/.gitkeep
+/Backside/.loops-env/
+/Backside/.studio-home/
+/Controller/Prompts/*
+/Controller/Sources/*
+/Controller/Runs/*
+/Controller/Programs/*.json
+!/Controller/Programs/example.json
+!/Controller/*/.gitkeep
+
+# Private inputs, credentials and local rendering state
+/input/*
+!/input/.gitkeep
+/output/*
+!/output/.gitkeep
+.env
+.env.*
+*.pem
+*.key
+/Backside/engine_v0/counters.json
+/Backside/engine_v0/sentence_ids.json
+/Backside/engine_v0/sentence_tags.json

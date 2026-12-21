@@ -1,0 +1,17 @@
+{
+  "start": "convert",
+  "steps": {
+    "convert": {
+      "run": ["{python}", "-c", "import json,pathlib; p=pathlib.Path; value=json.loads(p('input.json').read_text()); p('output.txt').write_text(value['title'])"],
+      "check": ["{python}", "-c", "from pathlib import Path; assert Path('output.txt').read_text().strip()"],
+      "repair_description": "Remove the trailing comma that prevents parsing input.json",
+      "repair": ["{python}", "-c", "from pathlib import Path; p=Path('input.json'); p.write_text(p.read_text().replace(',}', '}'))"],
+      "next": ["count", "convert"]
+    },
+    "count": {
+      "run": ["{python}", "-c", "from pathlib import Path; n=len(Path('output.txt').read_text().split()); Path('count.txt').write_text(str(n)); print(n, 'words')"],
+      "check": ["{python}", "-c", "from pathlib import Path; assert int(Path('count.txt').read_text()) == 4; print('Word count verified')"],
+      "next": []
+    }
+  }
+}

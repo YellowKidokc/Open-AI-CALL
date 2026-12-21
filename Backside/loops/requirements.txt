@@ -1,0 +1,5 @@
+markdown-it-py==4.4.0
+beautifulsoup4==4.15.0
+tinycss2==1.5.1
+playwright==1.66.1
+pypdf==7.4.2

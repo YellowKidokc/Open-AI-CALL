@@ -1,0 +1,29 @@
+{
+  "_about": "The curated list. Engine only rotates designs with status 'approved'. Retire = set 'retired'. 'fits' = what content a design suits; 'any' fits everything.",
+  "dropcap": {"rule": "every_other_paragraph", "_options": ["every_other_paragraph", "after_h2", "off"]},
+  "lists": [
+    {"name": "ghost",   "class": "list-ghost",                "status": "approved"},
+    {"name": "icon",    "class": "list-icon",                 "status": "approved"},
+    {"name": "step",    "class": "list-step",                 "status": "approved", "fits": ["ordered"]},
+    {"name": "bracket", "class": "rhythm-list rhythm-list-2", "status": "approved"},
+    {"name": "arrow",   "class": "rhythm-list rhythm-list-1", "status": "approved"}
+  ],
+  "blocks": [
+    {"name": "stat",     "class": "box box-stat",       "status": "approved", "fits": ["number"]},
+    {"name": "accent",   "class": "box box-accent-top", "status": "approved", "fits": ["any"]},
+    {"name": "ghost",    "class": "box box-ghost",      "status": "approved", "fits": ["any", "quote"]},
+    {"name": "inset",    "class": "box box-inset",      "status": "approved", "fits": ["any", "definition"]},
+    {"name": "callout",  "class": "box box-callout",    "status": "approved", "fits": ["any"]},
+    {"name": "split",    "class": "box box-split",      "status": "approved", "fits": ["any"]},
+    {"name": "hero",     "class": "box box-hero",       "status": "approved", "fits": ["opener"]},
+    {"name": "quote",    "class": "box box-ghost box-quote", "status": "approved", "fits": ["quote"]},
+    {"name": "kill",     "class": "box kill-card",      "status": "approved", "fits": ["warning"]},
+    {"name": "equation", "class": "ftp-math ftp-mtl",   "status": "approved", "fits": ["math"]}
+  ],
+  "headers": [
+    {"name": "center", "class": "head-center", "status": "approved"},
+    {"name": "kicker", "class": "head-tag",    "status": "approved"},
+    {"name": "ghost",  "class": "head-ghost",  "status": "approved"},
+    {"name": "accent", "class": "head-accent", "status": "approved"}
+  ]
+}

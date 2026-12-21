@@ -1,0 +1,1 @@
+Extract concrete claims from the supplied file. Quote short supporting passages when available.
