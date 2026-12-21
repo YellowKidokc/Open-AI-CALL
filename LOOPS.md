@@ -6,7 +6,7 @@ Open **CONTROLLER.bat** or enter **controller** in LOOPS.bat. Read [the controll
 
 Extract the ZIP into a short, writable path such as `C:\Tools\LoopHub`. Keep the hub and any companion repositories together in that folder. Use Python 3.11 or 3.12 with Tk, Node.js 22.13+ and Git for Windows.
 
-1. In Open-AI-CALL double-click **SETUP_LOOPS.bat** once. It installs the Markdown parser, HTML and CSS tools, Playwright and Chromium in a dedicated environment or browser cache.
+1. In the AI-Loop project folder, double-click **SETUP_LOOPS.bat** once. It installs the Markdown parser, HTML and CSS tools, Playwright and Chromium in a dedicated environment or browser cache.
 2. To connect other projects run **CONNECT_TOOLS.bat**. Choose individually. Git downloads can be large. Existing folders with valid entry points are reused. No automatic pull or deletion occurs.
 3. Open **LOOPS.bat**. Type **publish-preview** to try Markdown and CSS locally without keys. Press Enter at the prompt and paste a path to a Markdown file or folder. Leave the second path empty or give a stylesheet. Pick a style.
 4. Look in **DP/Outbox**. Each run gets a new folder. Source files stay untouched. View the generated HTML and check the JSON reports before sharing it.
@@ -62,7 +62,7 @@ The connector uses pinned Git revisions in Backside/loops/resources.py for new i
 
 ### Command line
 
-From Open-AI-CALL with the environment activated:
+From the project folder with the environment activated:
 
 ```
 python -m Backside.loops --loop publish-preview --style original --prompt "" "paper.md"
