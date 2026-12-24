@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from . import observer, report
 from .__main__ import main
@@ -95,6 +95,33 @@ class ObserverTests(unittest.TestCase):
         self.assertEqual((guess['samples'], guess['guess'], guess['basis']), (3, 'no', 'history'))
         self.assertEqual(state['opinion']['outcome'], 'pass')
         self.assertEqual(state['status'], 'review')
+
+    def vote(self, votes, rows=3):
+        state = dict(mode='program', step='test', attempts=1, program={})
+        for n in range(rows):
+            observer.score(self.base / f'old{n}', state, 'pass', 'yes', 'yes', {'good': 'yes', 'bad': 'no', 'quiet': 'abstain'})
+        with patch.object(observer, 'BASELINES', (Mock(return_value=Mock(**{'predict.return_value.top.value': 'yes'})),)), \
+                patch.object(observer, 'bridge', **votes) as bridge:
+            return observer.forecast(self.root, state, 'pass', 'default'), bridge
+
+    def test_all_engines_vote_by_majority(self):
+        result, bridge = self.vote(dict(return_value={'votes': {
+            'a': 'no', 'b': 'no', 'c': 'yes', 'd': 'abstain', 'ensemble_weighted': 'yes'}}))
+        self.assertEqual((result['guess'], result['basis']), ('no', 'history'))
+        self.assertEqual(bridge.call_args.kwargs['rates'], {'good': 1, 'bad': 0})
+
+    def test_ties_and_broken_engines_fall_back(self):
+        tied, _ = self.vote(dict(return_value={'votes': {'a': 'no', 'b': 'yes'}}))
+        self.assertEqual((tied['guess'], tied['basis']), ('default', 'rule'))
+        broken, _ = self.vote(dict(side_effect=ValueError('engine crashed')))
+        self.assertEqual(broken['guess'], 'yes')
+
+    @unittest.skipUnless((observer.GUI / 'harness/registry.py').is_file(), 'Connect Prediction_GUI')
+    def test_real_engines(self):
+        samples = [(f'2026-01-0{n}T00:00:00+00:00', 'yes') for n in range(1, 7)]
+        votes = observer.bridge('vote', samples=samples, rates={})['votes']
+        self.assertEqual(votes['frequency_baseline'], 'yes')
+        self.assertEqual(votes['ensemble_weighted'], 'yes')
 
     def test_unknown_and_negated_signals(self):
         self.assertEqual(observer.second_opinion('No errors. Verified.')['opinion'], 'positive')

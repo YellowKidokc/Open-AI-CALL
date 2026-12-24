@@ -5,6 +5,7 @@ import json
 import os
 import re
 import sqlite3
+import subprocess
 import sys
 from contextlib import closing
 from datetime import datetime, timezone
@@ -27,6 +28,22 @@ except ImportError:
 finally:
     if GUI.is_dir():
         sys.path.remove(str(GUI))
+
+
+def bridge(mode, timeout=60, **data):
+    """Ask Prediction_GUI's engines through its own environment, without provider keys."""
+    if not (GUI / 'harness/registry.py').is_file():
+        raise FileNotFoundError('Connect Prediction_GUI beside this hub with CONNECT_TOOLS.bat first.')
+    python = GUI / '.venv' / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
+    env = {k: v for k, v in os.environ.items()
+           if not re.search('TOKEN|API_KEY|PASSWORD|SECRET', k, re.I)}
+    process = subprocess.run([str(python) if python.exists() else sys.executable,
+                              str(Path(__file__).with_name('engines_bridge.py')), str(GUI)],
+                             input=json.dumps(dict(data, mode=mode)).encode(), capture_output=True,
+                             env=env, cwd=GUI, timeout=timeout)
+    if process.returncode:
+        raise ValueError('Prediction engines failed: ' + process.stderr.decode('utf-8', 'replace')[-600:])
+    return json.loads(process.stdout)
 
 
 def now():
@@ -52,6 +69,9 @@ def database(root):
     db.execute("""CREATE TABLE IF NOT EXISTS observations (
         run TEXT, attempt INTEGER, scope TEXT, target TEXT, time TEXT, guess TEXT,
         outcome TEXT, PRIMARY KEY(run, attempt, target))""")
+    db.execute("""CREATE TABLE IF NOT EXISTS engine_votes (
+        run TEXT, attempt INTEGER, scope TEXT, target TEXT, engine TEXT, guess TEXT,
+        outcome TEXT, PRIMARY KEY(run, attempt, target, engine))""")
     return db
 
 
@@ -60,6 +80,9 @@ def forecast(root, state, target, default):
         rows = db.execute('''SELECT time, outcome, guess FROM observations
                              WHERE scope=? AND target=? ORDER BY time''',
                           (scope(state), target)).fetchall()
+        rates = {name: hits / total for name, hits, total in db.execute(
+            '''SELECT engine, sum(guess=outcome), count(*) FROM engine_votes
+               WHERE scope=? AND target=? GROUP BY engine''', (scope(state), target))}
     samples = [SimpleNamespace(timestamp=t, subject=value) for t, value, _ in rows]
     votes = {}
     for cls in BASELINES:
@@ -67,20 +90,30 @@ def forecast(root, state, target, default):
         engine.fit(samples)
         prediction = engine.predict({})
         votes[engine.name] = prediction.top.value if prediction.top else 'abstain'
+    if BASELINES and len(rows) >= 3:
+        try:
+            votes = bridge('vote', samples=[(t, value) for t, value, _ in rows], rates=rates)['votes']
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            print('Using the two built-in baselines:', str(error)[-200:], flush=True)
     if not BASELINES:
         votes['local_frequency'] = max(('no', 'yes'), key=lambda v:
             sum(outcome == v for _, outcome, _ in rows)) if rows else 'abstain'
-    labels = set(votes.values())
-    agreed = len(labels) == 1 and 'abstain' not in labels
-    guess = next(iter(labels)) if agreed and len(samples) >= 3 else default
+    # The ensemble already repeats its peers' votes, so it is shown but not counted again.
+    ballots = [v for name, v in votes.items() if v in ('yes', 'no') and name != 'ensemble_weighted']
+    leader = max(('no', 'yes'), key=ballots.count)
+    agreed = ballots.count(leader) * 2 > len(ballots)
+    guess = leader if agreed and len(samples) >= 3 else default
     return dict(guess=guess, votes=votes, samples=len(samples),
                 correct=sum(v == g for _, v, g in rows), basis='history' if agreed and len(rows) >= 3 else 'rule')
 
 
-def score(root, state, target, guess, actual):
+def score(root, state, target, guess, actual, votes):
     with closing(database(root)) as db, db:
         db.execute('INSERT OR IGNORE INTO observations VALUES(?,?,?,?,?,?,?)',
                    (root.name, state['attempts'], scope(state), target, now(), guess, actual))
+        db.executemany('INSERT OR IGNORE INTO engine_votes VALUES(?,?,?,?,?,?,?)',
+                       [(root.name, state['attempts'], scope(state), target, name, vote, actual)
+                        for name, vote in votes.items() if vote in ('yes', 'no')])
 
 
 def human(root, state, action, reason=''):
@@ -88,7 +121,8 @@ def human(root, state, action, reason=''):
     verdict = {'approve': 'yes', 'reject': 'no'}.get(action)
     event(root, state, 'operator', action=action, reason=reason, outcome=verdict)
     if verdict and opinion.get('attempt') == state['attempts']:
-        score(root, state, 'approval', opinion['resolution']['guess'], verdict)
+        score(root, state, 'approval', opinion['resolution']['guess'], verdict,
+              opinion['resolution']['votes'])
 
 
 def predict(root, state):
@@ -122,7 +156,8 @@ def assess(root, state, forecast_data, result, outcome):
     step = state['step']
     spec = state.get('program', {}).get('steps', {}).get(step, {})
     if outcome in ('pass', 'fail'):
-        score(root, state, 'pass', forecast_data['guess'], 'yes' if outcome == 'pass' else 'no')
+        score(root, state, 'pass', forecast_data['guess'], 'yes' if outcome == 'pass' else 'no',
+              forecast_data['votes'])
     text = result if isinstance(result, str) else json.dumps(result, ensure_ascii=False)
     if state['mode'] == 'page' and outcome == 'pass':
         text = json.dumps(result) if step == 'html' else (
@@ -154,7 +189,7 @@ def assess(root, state, forecast_data, result, outcome):
         flags.append('Positive wording conflicts with the prediction')
     if resolution['basis'] == 'history' and (resolution['guess'] == 'yes') != likely:
         flags.append('Past reader decisions point away from the current check-based estimate')
-    if len(set(resolution['votes'].values())) > 1:
+    if len(set(resolution['votes'].values()) & {'yes', 'no'}) > 1:
         flags.append('Prediction engines disagree')
     opinion = dict(attempt=state['attempts'], forecast=forecast_data, outcome=outcome,
                    resolution=resolution, nlp=nlp, flags=flags)

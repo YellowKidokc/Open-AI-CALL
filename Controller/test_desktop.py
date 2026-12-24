@@ -59,6 +59,16 @@ class DesktopTests(unittest.TestCase):
         reply['result']='1234'
         self.assertEqual(team.unpack(json.dumps(reply),True)[0],'1234')
 
+    @unittest.skipUnless(os.name == 'nt' or os.getenv('DISPLAY'), 'Needs a display')
+    def test_window_starts_ready_to_type(self):
+        import tkinter
+        from . import gui
+        window = tkinter.Tk()
+        self.addCleanup(window.destroy)
+        app = gui.App(window)
+        self.assertEqual((app.title.get(), app.answer.get(), app.paper.get()), ('', '', ''))
+        self.assertEqual((app.loop.get(), app.local.get()), ('DeepSeek auto', False))
+
     def test_plain_sections(self):
         text = '## WHAT CHANGES THE PAPER\n\nQuote.\n## Notes\nOther\n## Open floor\nQuestion'
         self.assertEqual(team.unpack(text,False),(text,'Quote.','Question'))

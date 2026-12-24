@@ -4,6 +4,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from ..api import HERE
@@ -75,7 +76,24 @@ def launch(name, task, confirm):
                 home = HERE / '.studio-home'
                 (home / '.config').mkdir(parents=True, exist_ok=True)
                 env['HOME'] = str(home)
+        if name == 'prediction':
+            return window(command, root, env)
         subprocess.run(command, cwd=root, env=env, check=True)
+
+
+def window(command, root, env):
+    """Leave a desktop window open without holding up the next job."""
+    log = Path(tempfile.gettempdir()) / 'ai-loop-window.log'
+    with log.open('wb') as stream:
+        process = subprocess.Popen(command, cwd=root, env=env, stdin=subprocess.DEVNULL,
+                                   stdout=stream, stderr=stream, start_new_session=os.name != 'nt')
+    try:
+        code = process.wait(timeout=3)
+    except subprocess.TimeoutExpired:
+        print('Window open. You can start another job.')
+        return
+    if code:
+        raise ValueError('The window did not open: ' + log.read_text(encoding='utf-8', errors='replace')[-600:])
 
 
 def snapshot(source, out, version):

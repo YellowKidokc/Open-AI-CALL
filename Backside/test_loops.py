@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+from .loops import __main__ as front
 from .loops.__main__ import choose, collect
 from .loops.binary import compare
 from .loops.research import research, check
@@ -26,11 +27,46 @@ class Loops(unittest.TestCase):
         files = collect([str(self.root), str(src)])
         self.assertEqual(files, [src])
         ask = Mock(return_value={'loop': 'publish-preview', 'style': 'reading'})
-        self.assertEqual(choose(ask, 'layout', files), ('publish-preview', 'reading'))
+        self.assertEqual(choose(ask, 'layout', files), [('publish-preview', 'reading', 'layout')])
         self.assertNotIn('private text', str(ask.call_args))
         ask.return_value = {'loop': 'some command'}
         with self.assertRaises(ValueError):
             choose(ask, 'anything', files)
+
+    @patch.object(front, 'catalog', return_value={'prediction': ['frequency_baseline'], 'pipeline': []})
+    def test_plan_rules(self, _):
+        def plan(*loops):
+            steps = [dict(loop=k, task='part ' + k) for k in loops]
+            return choose(Mock(return_value={'steps': steps, 'reason': 'why'}), 'all of it', [])
+        self.assertEqual(plan('deep-research', 'develop-page', 'forecast'), [
+            (k, 'original', 'part ' + k) for k in ('deep-research', 'develop-page', 'forecast')])
+        self.assertEqual(plan('pipeline')[0][0], 'pipeline')
+        for bad in ([], ['html'] * 4, ['html', 'pipeline'], ['html', 'rm -rf']):
+            with self.assertRaises(ValueError):
+                plan(*bad)
+        with patch.object(front, 'catalog', return_value={}), self.assertRaises(ValueError):
+            plan('forecast')
+
+    def run_plan(self, results):
+        source = self.root / 'source.md'
+        source.write_text('evidence')
+        plan = [(k, 'original', k) for k in ('deep-research', 'develop-page', 'audit')]
+        with patch.object(front, 'choose', return_value=plan), patch.object(front, 'yes', return_value=True), \
+                patch.object(front, 'settings', return_value=('key', 'url', 'model')), \
+                patch.object(front, 'execute', side_effect=results) as execute, \
+                patch('sys.argv', ['loops', '--loop', 'auto', '--prompt=do it', str(source)]):
+            return front.main(), execute.call_args_list, source
+
+    def test_drafts_reach_pages_but_never_evidence(self):
+        paper = self.root / 'paper-1.md'
+        code, calls, source = self.run_plan([(0, [paper]), (0, [paper]), (0, [])])
+        self.assertFalse(code)
+        self.assertEqual([c.args[3] for c in calls], [[source], [paper], [source]])
+        self.assertEqual(calls[1].args[4], [str(paper)])
+
+    def test_failed_step_stops_the_plan(self):
+        code, calls, _ = self.run_plan([(1, [])])
+        self.assertEqual((code, len(calls)), (1, 1))
 
     def test_binary(self):
         candidates = ['rain', 'sun']
@@ -63,7 +99,7 @@ class Loops(unittest.TestCase):
         self.assertEqual(ask.call_count, 3)
         self.assertFalse((self.root / 'report.md').exists())
 
-    @patch('Backside.loops.resources.subprocess.run')
+    @patch('Backside.loops.resources.window')
     @patch('Backside.loops.resources.catalog', return_value={'prediction': ['frequency']})
     def test_launch_gate(self, catalog, run):
         launch('prediction', 'arbitrary input', lambda _: False)
