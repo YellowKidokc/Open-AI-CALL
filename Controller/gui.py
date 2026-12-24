@@ -67,14 +67,14 @@ class App:
         root.geometry('1040x760')
         root.minsize(825,640)
         root.protocol('WM_DELETE_WINDOW', self.close)
-        self.status = tk.StringVar(value='Ready  •  Start with the offline repair demo')
+        self.status = tk.StringVar(value='Ready  •  Type a request and press Run')
         heading = bar(root)
         ttk.Label(heading, text='  AI Loop', font=('TkDefaultFont',17,'bold')).pack(side='left')
         ttk.Label(heading, textvariable=self.status).pack(side='left', padx=20)
         button(heading,'Refresh',self.refresh)
         button(heading,'Stop',self.stop)
         settings = bar(root)
-        self.local = tk.BooleanVar(value=True)
+        self.local = tk.BooleanVar()
         self.online = tk.BooleanVar()
         ttk.Checkbutton(settings,text='Local only',variable=self.local).pack(side='left')
         ttk.Checkbutton(settings,text='Crossref',variable=self.online).pack(side='left')
@@ -101,7 +101,7 @@ class App:
         self.sources.pack(fill='x')
         row = bar(start)
         self.paper = field(row,'Paper ID')
-        self.title = field(row,'Title',25)
+        self.title = field(row,'Title',width=25)
         ttk.Label(row,text='  CSS preset ').pack(side='left')
         self.style = ttk.Combobox(row,values=('original','reading','compact'),state='readonly',width=10)
         self.style.current(0)
@@ -128,6 +128,8 @@ class App:
         self.board = table(board,{'Loop':170,'Checks passed':100,'Forecast hits':100,'Replays':70,
                                   'API calls':70,'Est. $':90,'Unpriced':75})
         ttk.Label(board,text='Counts verified step outcomes. Forecast hits exclude abstentions. Costs include outstanding reservations.').pack(anchor='w')
+        self.engines = table(board,{'Prediction engine':200,'Hits':100,'Hit rate':100})
+        ttk.Label(board,text='Engine votes on loop steps and your approvals. Separate from the Prediction_GUI scoreboard.').pack(anchor='w')
         self.papers = table(papers,{'Time (UTC)':145,'Paper ID':100,'Call':180,'Method':165,'State':75})
         row = bar(papers)
         for label in ('WHAT CHANGES THE PAPER','Open floor','reply','metadata'):
@@ -138,7 +140,7 @@ class App:
         self.prompt = ttk.Label(root, text='Budget 0 disables the dollar cap. Enter a maximum token rate to estimate cost.',wraplength=800)
         self.prompt.pack(anchor='w', padx=10)
         row = bar(root)
-        self.answer = field(row,'Answer',45)
+        self.answer = field(row,'Answer',width=45)
         self.answer.bind('<Return>',lambda _:self.send())
         self.submit = button(row,'Submit',self.send)
         self.waiting(False)
@@ -147,7 +149,10 @@ class App:
 
     def hint(self,*_):
         mode = self.loops[self.loop.get()][0]
-        hints = {'demo':'Offline example. Repair malformed JSON, recheck it and count words. Run twice to see reuse.',
+        hints = {'auto':'Type what you want done. DeepSeek plans up to three loops and passes drafts along. You confirm before anything is sent.',
+                 'forecast':'Ask every connected prediction engine what comes next, from your Prediction_GUI history. Runs locally.',
+                 'prediction':'Open the Prediction_GUI window. Import events and record outcomes there.',
+                 'demo':'Offline example. Repair malformed JSON, recheck it and count words. Run twice to see reuse.',
                  'research':'Add evidence files or folders. Blank task runs the prompt queue. Local mode indexes only.',
                  'page':'Choose one Markdown file. Build a copy and check desktop, tablet and phone layout.',
                  'program':'Select a working folder. Review commands before granting normal system access.',
@@ -159,10 +164,10 @@ class App:
         self.loops = desk.registry()
         self.loop.configure(values=list(self.loops))
         if self.loop.get() not in self.loops:
-            self.loop.current(0)
+            self.loop.set('DeepSeek auto')
         self.hint()
         selected = self.runs.selection()
-        for grid in (self.runs,self.board,self.papers):
+        for grid in (self.runs,self.board,self.engines,self.papers):
             grid.delete(*grid.get_children())
         self.states = {}
         for root,s in desk.history():
@@ -173,6 +178,8 @@ class App:
         for label,r in desk.score().items():
             self.board.insert('', 'end',values=(label,f"{r['passes']}/{r['checks']}",f"{r['correct']}/{r['predictions']}",
                 r['reused'],r['calls'],f"{r['cost']:.5f}",r['unknown']))
+        for name,hits,total in desk.engine_score():
+            self.engines.insert('', 'end',values=(name,f'{hits}/{total}',f'{hits/total:.0%}'))
         with closing(team.database()) as db:
             for call,*info in db.execute('SELECT id,created,paper,name,method,status FROM calls ORDER BY rowid DESC LIMIT 1000'):
                 self.papers.insert('', 'end',iid=call,values=info)

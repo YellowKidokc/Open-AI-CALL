@@ -147,7 +147,8 @@ def review(args):
     return int(run_job(root, ask, args) in ('paused', 'incomplete'))
 
 
-def main(argv=None):
+def main(argv=None, results=None):
+    """Run a job. Pass a list as results to receive the finished run folders."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('mode', choices=['research', 'page', 'program', 'demo', 'review'], nargs='?')
     parser.add_argument('--source', action='append', default=[])
@@ -263,6 +264,8 @@ def main(argv=None):
             failed += status in ('paused', 'incomplete')
             checkpoint = read(root / 'state.json')['checkpoint']
             reports.append(root)
+            if results is not None:
+                results.append(root)
             index.append(f'{root.name}  {status}  {checkpoint}')
         except Exception as exc:
             print(label, 'paused:', exc)

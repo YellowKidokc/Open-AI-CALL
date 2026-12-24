@@ -19,7 +19,7 @@ You can also paste locations separately. Use double quotes inside prompts. Folde
 
 ## What DeepSeek can select
 
-The editable routing instructions are in `Backside/loops/director.md`. Auto sends the displayed prompt, file names and inventory after confirmation. The model selects a known route and a style. It cannot issue shell commands. The program starts that route. A route needing paid requests or an external program asks first. Without files, a writing request can generate a Markdown draft for another call. Manual HTML and CSS use the input files and style setting directly. They do not rewrite prose from a free-text prompt.
+The editable routing instructions are in `Backside/loops/director.md`. Auto sends the displayed prompt, file names and inventory after confirmation. The model plans one to three known routes, each with a style. Research, page and forecast steps can be combined. Drafts pass forward to page steps only. It cannot issue shell commands. The program starts that route. A route needing paid requests or an external program asks first. Without files, a writing request can generate a Markdown draft for another call. Manual HTML and CSS use the input files and style setting directly. They do not rewrite prose from a free-text prompt.
 
 | Type this | What happens |
 |---|---|
@@ -30,6 +30,7 @@ The editable routing instructions are in `Backside/loops/director.md`. Auto send
 | audit | Challenges individual claims and records supported, contradicted or inconclusive verdicts. |
 | basis | Launches the actual SEEKER CLI with the question. Follow its research checkpoints in the terminal. |
 | mastra | Starts Mastra Studio. Open researchWorkflow, start a run, enter the question and review findings. Stop the local server with Ctrl+C. |
+| forecast | Every connected prediction engine guesses the next event from the Prediction_GUI history. Guesses are logged there as open predictions. Works offline. |
 | prediction | Opens Prediction_GUI. Import events, run shadow predictions, then record the actual outcome in the GUI. |
 | binary | Uses OpenRouter to compare two typed candidates or two files. Enter a specific question and avoid identifying either author. |
 | pipeline | Opens the pipeline Action Center. Choose and confirm the operation there. |

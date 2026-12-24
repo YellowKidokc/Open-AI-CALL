@@ -6,7 +6,7 @@ import json
 import os
 import sys
 
-from . import team
+from . import observer, team
 from .core import read, programs
 
 HERE = team.HERE
@@ -93,6 +93,15 @@ def score():
     return rows
 
 
+def engine_score():
+    """Per-engine hits on loop checks and reader decisions. Kept apart from Prediction_GUI's own history."""
+    if not (RUNS / '.opinions.sqlite3').is_file():
+        return []
+    with closing(observer.database(RUNS / 'any')) as db:
+        return db.execute('''SELECT engine, sum(guess=outcome), count(*) FROM engine_votes
+                             GROUP BY engine ORDER BY 1.0*sum(guess=outcome)/count(*) DESC, engine''').fetchall()
+
+
 def dispatch(job):
     from .__main__ import main
     from Backside.loops import __main__ as loops
@@ -116,9 +125,9 @@ def dispatch(job):
         if mode=='research' and not task:
             args += ['--queue', str(HERE/'Prompts')]
     else:
-        if local and mode not in ('html','css','publish-preview','snapshot'):
+        if local and mode not in ('html','css','publish-preview','snapshot','forecast'):
             raise ValueError('Switch off Local only to enable this provider or external tool.')
-        if local and not paths:
+        if local and not paths and mode != 'forecast':
             raise ValueError('Select local source files first.')
         if mode in ('oai','dp') and (task or paths):
             raise ValueError('For DP/OAI clear the sources and task. Choose inbox and instructions in the guided prompts.')
